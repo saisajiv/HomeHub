@@ -120,6 +120,19 @@ h3{margin:4px 0 10px;font-size:1rem}
 .editbar{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:10px;background:var(--glass);border:1px solid var(--line);border-radius:99px;padding:8px;backdrop-filter:blur(14px);z-index:70}
 .editbar[hidden]{display:none}
 #addErr{color:#ff8a96;min-height:1.2em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.chip{border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--ink);border-radius:99px;padding:7px 13px;font-size:.85rem;cursor:pointer}
+.chip.on{background:var(--accent);color:#05202b;font-weight:700;border-color:transparent}
+#storeCount{margin:0 2px 8px;color:var(--dim);font-size:.85rem}
+.storelist{max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px}
+.srow{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:18px;padding:9px 12px}
+.srow .sicon{width:46px;height:46px;border-radius:14px;object-fit:cover;flex:none;background:rgba(255,255,255,.08)}
+.srow .letterbox{width:46px;height:46px;border-radius:14px;font-size:1.3rem;flex:none}
+.srow .smeta{flex:1;min-width:0}
+.srow .sname{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow .scat{color:var(--dim);font-size:.8rem}
+.srow .get{flex:none}
+.srow .get.added{background:rgba(43,212,138,.25);color:#b9ffd9}
 @media (max-width:860px){.mygrid{width:100%;max-width:520px;gap:14px 10px}.myapp .label{font-size:.74rem}}
 </style>
 
@@ -174,11 +187,20 @@ h3{margin:4px 0 10px;font-size:1rem}
   </div>
   <div data-panel="calc" data-title="Calculator"><div class="big" id="screen">0</div><div class="keys" id="keys"></div></div>
   <div data-panel="notes" data-title="Notes"><textarea id="notes" rows="10" placeholder="Shopping list, reminders…" aria-label="Notes"></textarea><p>Saved in this browser as you type.</p></div>
+  <div data-panel="store" data-title="Dock Store">
+    <label class="field">Search apps<input id="storeSearch" placeholder="Try music, games, cricket..." autocapitalize="off" autocorrect="off"></label>
+    <div class="chips" id="storeChips"></div>
+    <p id="storeCount" role="status"></p>
+    <div class="storelist" id="storeList"></div>
+    <p>Apps you add go to your main app grid. Press and hold them later to move or remove them.</p>
+    <div class="row"><button class="btn" id="storeOwn">Add your own app instead</button></div>
+  </div>
   <div data-panel="addapp" data-title="Add app">
     <label class="field">App name<input id="addName" placeholder="e.g. Khan Academy"></label>
     <label class="field">Web address<input id="addUrl" placeholder="example.com" inputmode="url" autocapitalize="off" autocorrect="off"></label>
     <p id="addErr" role="status"></p>
     <div class="row"><button class="btn primary" id="addSave">Add app</button></div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="browseStore">Browse the Dock Store</button></div>
     <p>The app's icon is picked up from its website automatically. You can move or remove it any time by pressing and holding it.</p>
   </div>
 </dialog>
@@ -205,12 +227,14 @@ news:'<path d="M4 4h14v16H6a2 2 0 0 1-2-2zM18 8h3v10a2 2 0 0 1-3 2M8 8h6M8 12h6M
 image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M4 18l6-5 4 3 3-3 4 4"/>',
 timer:'<circle cx="12" cy="14" r="8"/><path d="M12 14V9M9 2h6M19 6l-1 1"/>',
 calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>',
-note:'<path d="M5 3h10l4 4v14H5zM8 10h8M8 14h8M8 18h5"/>'};
+note:'<path d="M5 3h10l4 4v14H5zM8 10h8M8 14h8M8 18h5"/>',
+store:'<path d="M3.5 9L5 4h14l1.5 5a3.2 3.2 0 0 1-6.4 0 3.2 3.2 0 0 1-6.4 0A3.2 3.2 0 0 1 3.5 9zM5.5 12.5V20h13v-7.5M10 20v-5h4v5"/>'};
 const APPS=[
 ['YouTube','video','#ff6a5c','#c3162f','https://www.youtube.com/'],
 ['CrazyGames','game','#9a6bff','#4b22b8','https://www.crazygames.com/'],
 ['Google Maps','map','#45c987','#0f7a55','https://maps.google.com/'],
 ['Settings','gear','#8a97ad','#3d4759','settings'],
+['Dock Store','store','#35d0ff','#2456c9','store'],
 ['Google','search','#5b9dff','#2456c9','https://www.google.com/'],
 ['Gmail','mail','#ff9068','#d4492b','https://mail.google.com/'],
 ['Spotify','music','#38d67a','#0d7f45','https://open.spotify.com/'],
@@ -349,6 +373,66 @@ if(editing){if(moved>6)startDrag(e,pressInfo.t)}
 else if(moved>10){clearTimeout(pressTimer);pressInfo=null}});
 window.addEventListener('pointerup',()=>{clearTimeout(pressTimer);pressInfo=null;endDrag()});
 window.addEventListener('pointercancel',()=>{clearTimeout(pressTimer);pressInfo=null;endDrag()});
+
+/* Dock Store: browse and add apps to the main grid */
+const STORE=[
+['Apple Music','https://music.apple.com/','Music'],['Spotify','https://open.spotify.com/','Music'],['YouTube Music','https://music.youtube.com/','Music'],['SoundCloud','https://soundcloud.com/','Music'],['Deezer','https://www.deezer.com/','Music'],['Tidal','https://tidal.com/','Music'],['Amazon Music','https://music.amazon.in/','Music'],['JioSaavn','https://www.jiosaavn.com/','Music'],['Gaana','https://gaana.com/','Music'],['Wynk Music','https://wynk.in/','Music'],['Bandcamp','https://bandcamp.com/','Music'],['Shazam','https://www.shazam.com/','Music'],['Genius','https://genius.com/','Music'],['Musixmatch','https://www.musixmatch.com/','Music'],['Radio Garden','https://radio.garden/','Music'],['Hungama','https://www.hungama.com/','Music'],
+['YouTube','https://www.youtube.com/','Video'],['Netflix','https://www.netflix.com/','Video'],['Disney+ Hotstar','https://www.hotstar.com/','Video'],['Prime Video','https://www.primevideo.com/','Video'],['JioCinema','https://www.jiocinema.com/','Video'],['ZEE5','https://www.zee5.com/','Video'],['SonyLIV','https://www.sonyliv.com/','Video'],['MX Player','https://www.mxplayer.in/','Video'],['Apple TV+','https://tv.apple.com/','Video'],['Twitch','https://www.twitch.tv/','Video'],['Vimeo','https://vimeo.com/','Video'],['Dailymotion','https://www.dailymotion.com/','Video'],['Crunchyroll','https://www.crunchyroll.com/','Video'],['MUBI','https://mubi.com/','Video'],['Discovery+','https://www.discoveryplus.in/','Video'],['Lionsgate Play','https://www.lionsgateplay.com/','Video'],['Eros Now','https://erosnow.com/','Video'],['Plex','https://www.plex.tv/','Video'],
+['Instagram','https://www.instagram.com/','Social'],['Facebook','https://www.facebook.com/','Social'],['X','https://x.com/','Social'],['Threads','https://www.threads.net/','Social'],['TikTok','https://www.tiktok.com/','Social'],['Snapchat','https://www.snapchat.com/','Social'],['Pinterest','https://www.pinterest.com/','Social'],['Reddit','https://www.reddit.com/','Social'],['LinkedIn','https://www.linkedin.com/','Social'],['Tumblr','https://www.tumblr.com/','Social'],['Bluesky','https://bsky.app/','Social'],['Quora','https://www.quora.com/','Social'],['Medium','https://medium.com/','Social'],['Discord','https://discord.com/app','Social'],['Mastodon','https://mastodon.social/','Social'],['ShareChat','https://sharechat.com/','Social'],
+['WhatsApp','https://web.whatsapp.com/','Chat & Mail'],['Telegram','https://web.telegram.org/','Chat & Mail'],['Messenger','https://www.messenger.com/','Chat & Mail'],['Gmail','https://mail.google.com/','Chat & Mail'],['Outlook','https://outlook.live.com/','Chat & Mail'],['Yahoo Mail','https://mail.yahoo.com/','Chat & Mail'],['Proton Mail','https://mail.proton.me/','Chat & Mail'],['iCloud Mail','https://www.icloud.com/mail','Chat & Mail'],['Zoom','https://zoom.us/','Chat & Mail'],['Google Meet','https://meet.google.com/','Chat & Mail'],['Microsoft Teams','https://teams.microsoft.com/','Chat & Mail'],['Slack','https://slack.com/','Chat & Mail'],
+['Roblox','https://www.roblox.com/','Games'],['Lichess','https://lichess.org/','Games'],['Chess.com','https://www.chess.com/','Games'],['CrazyGames','https://www.crazygames.com/','Games'],['Poki','https://poki.com/','Games'],['Miniclip','https://www.miniclip.com/','Games'],['Friv','https://www.friv.com/','Games'],['Cool Math Games','https://www.coolmathgames.com/','Games'],['Kizi','https://www.kizi.com/','Games'],['Y8','https://www.y8.com/','Games'],['Armor Games','https://armorgames.com/','Games'],['Kongregate','https://www.kongregate.com/','Games'],['Steam','https://store.steampowered.com/','Games'],['Epic Games','https://store.epicgames.com/','Games'],['Minecraft','https://www.minecraft.net/','Games'],['Fortnite','https://www.fortnite.com/','Games'],['Xbox','https://www.xbox.com/','Games'],['PlayStation','https://www.playstation.com/','Games'],['Nintendo','https://www.nintendo.com/','Games'],['EA','https://www.ea.com/','Games'],
+['Amazon','https://www.amazon.in/','Shopping'],['Flipkart','https://www.flipkart.com/','Shopping'],['Myntra','https://www.myntra.com/','Shopping'],['AJIO','https://www.ajio.com/','Shopping'],['Meesho','https://www.meesho.com/','Shopping'],['eBay','https://www.ebay.com/','Shopping'],['AliExpress','https://www.aliexpress.com/','Shopping'],['Nykaa','https://www.nykaa.com/','Shopping'],['Tata CLiQ','https://www.tatacliq.com/','Shopping'],['Snapdeal','https://www.snapdeal.com/','Shopping'],['Walmart','https://www.walmart.com/','Shopping'],['IKEA','https://www.ikea.com/','Shopping'],['Decathlon','https://www.decathlon.in/','Shopping'],['FirstCry','https://www.firstcry.com/','Shopping'],['Croma','https://www.croma.com/','Shopping'],['Reliance Digital','https://www.reliancedigital.in/','Shopping'],
+['Google News','https://news.google.com/','News'],['BBC','https://www.bbc.com/','News'],['CNN','https://www.cnn.com/','News'],['NDTV','https://www.ndtv.com/','News'],['Times of India','https://timesofindia.indiatimes.com/','News'],['The Hindu','https://www.thehindu.com/','News'],['India Today','https://www.indiatoday.in/','News'],['Hindustan Times','https://www.hindustantimes.com/','News'],['Aaj Tak','https://www.aajtak.in/','News'],['ABP Live','https://www.abplive.com/','News'],['News18','https://www.news18.com/','News'],['Zee News','https://zeenews.india.com/','News'],
+['ESPN','https://www.espn.in/','Sports'],['Cricbuzz','https://www.cricbuzz.com/','Sports'],['ESPNcricinfo','https://www.espncricinfo.com/','Sports'],['ICC Cricket','https://www.icc-cricket.com/','Sports'],['NBA','https://www.nba.com/','Sports'],['FIFA','https://www.fifa.com/','Sports'],['UEFA','https://www.uefa.com/','Sports'],['Premier League','https://www.premierleague.com/','Sports'],['Formula 1','https://www.formula1.com/','Sports'],['Olympics','https://olympics.com/','Sports'],['Star Sports','https://www.starsports.com/','Sports'],['Sony Sports','https://www.sonysportsnetwork.com/','Sports'],
+['Khan Academy','https://www.khanacademy.org/','Study'],['Duolingo','https://www.duolingo.com/','Study'],["BYJU'S",'https://byjus.com/','Study'],['Unacademy','https://unacademy.com/','Study'],['Vedantu','https://www.vedantu.com/','Study'],['Toppr','https://www.toppr.com/','Study'],['Doubtnut','https://www.doubtnut.com/','Study'],['Quizlet','https://quizlet.com/','Study'],['Brainly','https://brainly.in/','Study'],['WolframAlpha','https://www.wolframalpha.com/','Study'],['Wikipedia','https://www.wikipedia.org/','Study'],['Britannica','https://www.britannica.com/','Study'],['Coursera','https://www.coursera.org/','Study'],['Udemy','https://www.udemy.com/','Study'],['edX','https://www.edx.org/','Study'],['Google Classroom','https://classroom.google.com/','Study'],['Scratch','https://scratch.mit.edu/','Study'],['Code.org','https://code.org/','Study'],
+['Google','https://www.google.com/','Tools'],['Google Drive','https://drive.google.com/','Tools'],['Google Docs','https://docs.google.com/','Tools'],['Google Sheets','https://sheets.google.com/','Tools'],['Google Slides','https://slides.google.com/','Tools'],['Google Photos','https://photos.google.com/','Tools'],['Google Maps','https://maps.google.com/','Tools'],['Google Translate','https://translate.google.com/','Tools'],['Google Calendar','https://calendar.google.com/','Tools'],['ChatGPT','https://chatgpt.com/','Tools'],['Claude','https://claude.ai/','Tools'],['Gemini','https://gemini.google.com/','Tools'],['Canva','https://www.canva.com/','Tools'],['Notion','https://www.notion.so/','Tools'],['Figma','https://www.figma.com/','Tools'],['GitHub','https://github.com/','Tools'],['Replit','https://replit.com/','Tools'],['CodePen','https://codepen.io/','Tools'],['Stack Overflow','https://stackoverflow.com/','Tools'],['Dropbox','https://www.dropbox.com/','Tools'],
+['MakeMyTrip','https://www.makemytrip.com/','Travel'],['Goibibo','https://www.goibibo.com/','Travel'],['Booking.com','https://www.booking.com/','Travel'],['Airbnb','https://www.airbnb.com/','Travel'],['Expedia','https://www.expedia.co.in/','Travel'],['IRCTC','https://www.irctc.co.in/','Travel'],['RedBus','https://www.redbus.in/','Travel'],['Cleartrip','https://www.cleartrip.com/','Travel'],['Yatra','https://www.yatra.com/','Travel'],['Skyscanner','https://www.skyscanner.co.in/','Travel'],['TripAdvisor','https://www.tripadvisor.in/','Travel'],['Uber','https://www.uber.com/','Travel'],['Ola','https://www.olacabs.com/','Travel'],['Rapido','https://www.rapido.bike/','Travel'],
+['Zomato','https://www.zomato.com/','Food'],['Swiggy','https://www.swiggy.com/','Food'],["Domino's",'https://www.dominos.co.in/','Food'],['Pizza Hut','https://www.pizzahut.co.in/','Food'],["McDonald's",'https://www.mcdonaldsindia.com/','Food'],['KFC','https://online.kfc.co.in/','Food'],['Blinkit','https://blinkit.com/','Food'],['Zepto','https://www.zeptonow.com/','Food'],['BigBasket','https://www.bigbasket.com/','Food'],['Instacart','https://www.instacart.com/','Food'],['DoorDash','https://www.doordash.com/','Food'],['Uber Eats','https://www.ubereats.com/','Food'],
+['Paytm','https://paytm.com/','Money'],['PhonePe','https://www.phonepe.com/','Money'],['Google Pay','https://pay.google.com/','Money'],['Groww','https://groww.in/','Money'],['Zerodha','https://zerodha.com/','Money'],['Upstox','https://upstox.com/','Money'],['CRED','https://cred.club/','Money'],['PayPal','https://www.paypal.com/','Money'],['Wise','https://wise.com/','Money'],['Razorpay','https://razorpay.com/','Money'],
+['YouTube Kids','https://www.youtubekids.com/','Kids'],['PBS Kids','https://pbskids.org/','Kids'],['Nat Geo Kids','https://kids.nationalgeographic.com/','Kids'],['LEGO','https://www.lego.com/','Kids'],['Disney','https://www.disney.in/','Kids'],['Cartoon Network','https://www.cartoonnetworkindia.com/','Kids'],['Nickelodeon','https://www.nickindia.com/','Kids'],['Toca Boca','https://tocaboca.com/','Kids'],['ABCmouse','https://www.abcmouse.com/','Kids'],['Barbie','https://barbie.mattel.com/','Kids'],
+['Practo','https://www.practo.com/','Health'],['Apollo 24/7','https://www.apollo247.com/','Health'],['Tata 1mg','https://www.1mg.com/','Health'],['HealthifyMe','https://www.healthifyme.com/','Health'],['Cult.fit','https://www.cult.fit/','Health'],['MyFitnessPal','https://www.myfitnesspal.com/','Health'],['Headspace','https://www.headspace.com/','Health'],['Calm','https://www.calm.com/','Health']];
+let storeCat='All';
+function normUrl(u){try{const x=new URL(u);return x.origin+x.pathname.replace(/\/$/,'')}catch{return u}}
+function inDock(href){const n=normUrl(href);return gridApps('main').some(a=>normUrl(a.href||a.target||'')===n)}
+function renderChips(){
+const cats=['All',...new Set(STORE.map(a=>a[2]))];
+const box=$('storeChips');box.innerHTML='';
+for(const c of cats){const b=document.createElement('button');b.className='chip'+(c===storeCat?' on':'');b.textContent=c;b.onclick=()=>{storeCat=c;renderChips();renderStore()};box.append(b)}}
+function renderStore(){
+const q=$('storeSearch').value.trim().toLowerCase();
+const list=$('storeList');list.innerHTML='';let shown=0;
+for(const app of STORE){
+const [name,href,cat]=app;
+if(storeCat!=='All'&&cat!==storeCat)continue;
+if(q&&!(name.toLowerCase().includes(q)||cat.toLowerCase().includes(q)))continue;
+shown++;
+const u=new URL(href);
+const pal=PALETTE[[...name].reduce((s,c)=>s+c.charCodeAt(0),0)%PALETTE.length];
+const added=inDock(href);
+const row=document.createElement('div');row.className='srow';
+row.innerHTML=`<img class="sicon" src="${u.origin}/apple-touch-icon.png" data-fb="${u.origin}/favicon.ico" data-name="${name}" data-a="${pal[0]}" data-b="${pal[1]}" alt="" loading="lazy" draggable="false"><div class="smeta"><div class="sname">${name}</div><div class="scat">${cat}</div></div><button class="btn get${added?' added':''}" data-store="${name}">${added?'Added \u2713':'Add'}</button>`;
+list.append(row)}
+$('storeCount').textContent=shown===STORE.length?STORE.length+' apps':shown+' of '+STORE.length+' apps';
+if(!shown)list.innerHTML='<p>No apps match. Try another search.</p>'}
+$('storeList').addEventListener('click',e=>{
+const btn=e.target.closest('[data-store]');if(!btn)return;
+const app=STORE.find(a=>a[0]===btn.dataset.store);if(!app)return;
+const [name,href]=app;
+if(inDock(href)){
+const n=normUrl(href);
+const cur=gridApps('main').find(a=>normUrl(a.href||a.target||'')===n);
+if(cur)removeApp(cur.id);
+}else{
+const u=new URL(href);
+const pal=PALETTE[[...name].reduce((s,c)=>s+c.charCodeAt(0),0)%PALETTE.length];
+appState.custom.push({id:'c:'+Date.now()+Math.floor(Math.random()*999),grid:'main',name,href,img:u.origin+'/apple-touch-icon.png',fb:u.origin+'/favicon.ico',a:pal[0],b:pal[1]});
+saveApps();refreshApps()}
+renderStore()});
+$('storeSearch').addEventListener('input',renderStore);
+$('storeOwn').onclick=()=>openAdd('main');
+$('browseStore').onclick=()=>{renderChips();renderStore();openPanel('store')};
+document.addEventListener('click',e=>{if(e.target.closest('[data-open="store"]')){renderChips();renderStore()}});
+renderChips();renderStore();
 
 /* Open the installed app. Android: intent link with a website fallback. iPhone and iPad: normal
    web links hand over to the app by themselves. Computers: app links for Spotify and WhatsApp. */
@@ -509,7 +593,7 @@ $('nightBtn').onclick=()=>{$('dlg').close();$('night').hidden=false;$('night').f
 $('night').onclick=()=>$('night').hidden=true;
 $('night').onkeydown=()=>$('night').hidden=true;
 $('fullBtn').onclick=async()=>{$('dlg').close();try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen();await navigator.wakeLock?.request('screen')}}catch{$('hint').textContent='Full screen is not available in this view.'}};
-const HINTS=['Press and hold an app to move or customise it','Change the wallpaper in Settings','Add your name in Settings for a personal greeting','Set a 25 minute timer for a focus session','Find the night clock and full screen in Settings'];
+const HINTS=['Open the Dock Store to add more apps','Press and hold an app to move or customise it','Change the wallpaper in Settings','Add your name in Settings for a personal greeting','Set a 25 minute timer for a focus session','Find the night clock and full screen in Settings'];
 let hi=0;const nextHint=()=>{if(!editing)$('hint').textContent=HINTS[hi++%HINTS.length]};nextHint();setInterval(nextHint,8000);
 </script>
 
