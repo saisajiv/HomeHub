@@ -98,6 +98,28 @@ h3{margin:4px 0 10px;font-size:1rem}
 .myapp:hover img{transform:translateY(-5px) scale(1.04)}
 .myapp:active img{transform:scale(.95)}
 .myapp .label{font-size:.82rem}
+/* Movable, customisable apps */
+.app,.myapp{position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.app img,.myapp img{-webkit-user-drag:none}
+.tile img{width:100%;height:100%;object-fit:cover}
+.letter{font-size:2.2rem;font-weight:800;color:#fff}
+.letterbox{width:100%;aspect-ratio:1;border-radius:30%;display:grid;place-items:center;font-size:2rem;font-weight:800;color:#fff;border:1px solid rgba(255,255,255,.22)}
+@keyframes wiggle{from{transform:rotate(-1.1deg)}to{transform:rotate(1.1deg)}}
+.editing .app,.editing .myapp{animation:wiggle .26s ease-in-out infinite alternate;touch-action:none}
+.editing .app:nth-child(2n),.editing .myapp:nth-child(2n){animation-delay:-.13s}
+.editing .dragging-src{animation:none;opacity:.25}
+.badge{position:absolute;top:-6px;left:-6px;width:26px;height:26px;border-radius:50%;background:#ff4f63;color:#fff;display:none;place-items:center;z-index:5;box-shadow:0 4px 10px rgba(0,0,0,.4);cursor:pointer}
+.badge::before{content:'\00D7';font-size:19px;font-weight:800;line-height:1}
+.editing .badge{display:grid}
+.addtile{display:none!important}
+.editing .addtile{display:flex!important;animation:none}
+.addbox{border:2px dashed rgba(255,255,255,.45)!important;background:rgba(255,255,255,.06)!important;box-shadow:none!important}
+.myapp .addbox{width:100%;aspect-ratio:1;border-radius:30%;display:grid;place-items:center}
+.myapp .addbox svg{width:44%;height:44%;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
+.dragclone{position:fixed;z-index:90;pointer-events:none;transform:scale(1.08);animation:none!important;filter:drop-shadow(0 18px 24px rgba(0,0,0,.45))}
+.editbar{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:10px;background:var(--glass);border:1px solid var(--line);border-radius:99px;padding:8px;backdrop-filter:blur(14px);z-index:70}
+.editbar[hidden]{display:none}
+#addErr{color:#ff8a96;min-height:1.2em}
 @media (max-width:860px){.mygrid{gap:14px 10px}.myapp .label{font-size:.74rem}}
 </style>
 
@@ -116,13 +138,7 @@ h3{margin:4px 0 10px;font-size:1rem}
         <button class="card" data-open="timer"><span>Timer</span><strong id="timerCard">Off</strong><span>Tap to set</span></button>
       </div>
     </section>
-    <div class="tray"><nav class="grid" id="grid" aria-label="Apps"></nav><section class="myapps" aria-label="My Apps"><h2>My Apps</h2><div class="mygrid">
-<a class="myapp" href="https://saisajiv.github.io/MathRush/" target="_blank" rel="noopener"><img src="https://saisajiv.github.io/MathRush/icon-512.png" alt="Math Rush"><span class="label">Math Rush</span></a>
-<a class="myapp" href="https://saisajiv.github.io/PianoDOCO/" target="_blank" rel="noopener"><img src="https://saisajiv.github.io/PianoDOCO/icon-512.png" alt="PianoDOCO"><span class="label">PianoDOCO</span></a>
-<a class="myapp" href="https://saisajiv.github.io/BeatMaker/" target="_blank" rel="noopener"><img src="https://saisajiv.github.io/BeatMaker/icon-512.png" alt="BeatMaker"><span class="label">BeatMaker</span></a>
-<a class="myapp" href="https://saisajiv.github.io/FlightFinder/" target="_blank" rel="noopener"><img src="https://saisajiv.github.io/FlightFinder/icon-512.png" alt="FlightFinder"><span class="label">FlightFinder</span></a>
-<a class="myapp" href="https://github.com/saisajiv" target="_blank" rel="noopener"><img src="https://github.com/saisajiv.png" alt="GitHub"><span class="label">My GitHub</span></a>
-</div></section></div>
+    <div class="tray"><nav class="grid" id="grid" aria-label="Apps"></nav><section class="myapps" aria-label="My Apps"><h2>My Apps</h2><div class="mygrid" id="mygrid"></div></section></div>
   </div>
   <p class="hint" id="hint"></p>
 </main>
@@ -138,6 +154,9 @@ h3{margin:4px 0 10px;font-size:1rem}
     <p id="wallMsg" role="status"></p>
     <h3>Display</h3>
     <div class="row" style="margin-bottom:14px"><button class="btn" id="nightBtn">Night clock</button><button class="btn" id="fullBtn">Full screen</button></div>
+    <h3>Apps</h3>
+    <div class="row" style="margin-bottom:6px"><button class="btn" id="editApps">Move or customise apps</button></div>
+    <p>Press and hold any app to move it, remove it, or add your own.</p>
     <h3>General</h3>
     <label class="field">Your name<input id="name" placeholder="Used in the greeting"></label>
     <label class="field">Clock format<select id="hour"><option value="12">12-hour</option><option value="24">24-hour</option></select></label>
@@ -155,7 +174,15 @@ h3{margin:4px 0 10px;font-size:1rem}
   </div>
   <div data-panel="calc" data-title="Calculator"><div class="big" id="screen">0</div><div class="keys" id="keys"></div></div>
   <div data-panel="notes" data-title="Notes"><textarea id="notes" rows="10" placeholder="Shopping list, reminders…" aria-label="Notes"></textarea><p>Saved in this browser as you type.</p></div>
+  <div data-panel="addapp" data-title="Add app">
+    <label class="field">App name<input id="addName" placeholder="e.g. Khan Academy"></label>
+    <label class="field">Web address<input id="addUrl" placeholder="example.com" inputmode="url" autocapitalize="off" autocorrect="off"></label>
+    <p id="addErr" role="status"></p>
+    <div class="row"><button class="btn primary" id="addSave">Add app</button></div>
+    <p>The app's icon is picked up from its website automatically. You can move or remove it any time by pressing and holding it.</p>
+  </div>
 </dialog>
+<div class="editbar" id="editbar" hidden><button class="btn" id="resetApps">Reset apps</button><button class="btn primary" id="doneEdit">Done</button></div>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -196,13 +223,132 @@ const APPS=[
 ['Timer','timer','#ffae42','#d4561b','timer'],
 ['Calculator','calc','#5f6f8c','#232c3f','calc'],
 ['Notes','note','#ffdd57','#c99700','notes']];
-for(const [name,icon,a,b,target] of APPS){
-  const link=target.startsWith('http'),el=document.createElement(link?'a':'button');
-  el.className='app';
-  if(link){el.href=target;el.target='_blank';el.rel='noopener'}else el.dataset.open=target;
-  el.innerHTML=`<span class="tile" style="--a:${a};--b:${b}"><svg viewBox="0 0 24 24" aria-hidden="true">${I[icon]}</svg></span><span class="label">${name}</span>`;
-  $('grid').append(el);
-}
+/* Movable, customisable apps: press and hold to move, remove or add apps.
+   The layout is saved in this browser. */
+const MYAPPS=[
+['Math Rush','https://saisajiv.github.io/MathRush/','https://saisajiv.github.io/MathRush/icon-512.png'],
+['PianoDOCO','https://saisajiv.github.io/PianoDOCO/','https://saisajiv.github.io/PianoDOCO/icon-512.png'],
+['BeatMaker','https://saisajiv.github.io/BeatMaker/','https://saisajiv.github.io/BeatMaker/icon-512.png'],
+['FlightFinder','https://saisajiv.github.io/FlightFinder/','https://saisajiv.github.io/FlightFinder/icon-512.png'],
+['My GitHub','https://github.com/saisajiv','https://github.com/saisajiv.png']];
+const DEF={
+main:APPS.map(([name,icon,a,b,target])=>({id:'m:'+name,name,icon,a,b,target,builtin:!target.startsWith('http')})),
+my:MYAPPS.map(([name,href,img])=>({id:'y:'+name,name,href,img}))};
+const PALETTE=[['#ff8a1f','#d96400'],['#35d0ff','#2456c9'],['#19d3ae','#0d7f45'],['#ff5cc4','#b52763'],['#ffc42e','#d98300'],['#9a6bff','#4b22b8']];
+let appState={order:{},removed:[],custom:[]};
+try{const st=JSON.parse(store.get('apps','null'));if(st&&st.order&&st.removed&&st.custom)appState=st}catch{}
+function saveApps(){store.set('apps',JSON.stringify(appState))}
+function gridApps(g){
+const removed=new Set(appState.removed);
+const list=[...DEF[g],...appState.custom.filter(c=>c.grid===g)].filter(a=>!removed.has(a.id));
+const ord=appState.order[g]||[];
+list.sort((x,y)=>{const ix=ord.indexOf(x.id),iy=ord.indexOf(y.id);return (ix<0?1e9:ix)-(iy<0?1e9:iy)});
+return list}
+function imgTag(app,cls){return `<img class="${cls}" src="${app.img}" data-fb="${app.fb||''}" data-name="${app.name}" data-a="${app.a||'#35d0ff'}" data-b="${app.b||'#2456c9'}" alt="" draggable="false">`}
+document.addEventListener('error',e=>{
+const img=e.target;if(!(img instanceof HTMLImageElement))return;
+if(img.dataset.fb){img.src=img.dataset.fb;delete img.dataset.fb;return}
+const letter=document.createElement('span');
+letter.className=img.classList.contains('tileimg')?'letter':'letterbox';
+letter.textContent=(img.dataset.name||'?').trim().charAt(0).toUpperCase()||'?';
+if(letter.className==='letterbox')letter.style.background=`linear-gradient(145deg,${img.dataset.a},${img.dataset.b})`;
+img.replaceWith(letter)},true);
+function tileEl(app,g){
+const link=g==='my'||!app.builtin;
+const el=document.createElement(link?'a':'button');
+el.className=g==='my'?'myapp':'app';el.dataset.id=app.id;el.dataset.grid=g;el.draggable=false;
+if(g==='my'){el.href=app.href;el.target='_blank';el.rel='noopener';
+el.innerHTML=`${imgTag(app,'appimg')}<span class="label">${app.name}</span>`}
+else if(app.builtin){el.dataset.open=app.target;
+el.innerHTML=`<span class="tile" style="--a:${app.a};--b:${app.b}"><svg viewBox="0 0 24 24" aria-hidden="true">${I[app.icon]}</svg></span><span class="label">${app.name}</span>`}
+else if(app.icon){el.href=app.target;el.target='_blank';el.rel='noopener';
+el.innerHTML=`<span class="tile" style="--a:${app.a};--b:${app.b}"><svg viewBox="0 0 24 24" aria-hidden="true">${I[app.icon]}</svg></span><span class="label">${app.name}</span>`}
+else{el.href=app.href;el.target='_blank';el.rel='noopener';
+el.innerHTML=`<span class="tile" style="--a:${app.a};--b:${app.b}">${imgTag(app,'tileimg')}</span><span class="label">${app.name}</span>`}
+if(!app.builtin){const b=document.createElement('span');b.className='badge';b.setAttribute('role','button');b.setAttribute('aria-label','Remove '+app.name);b.dataset.remove=app.id;el.append(b)}
+return el}
+function addTile(g){
+const el=document.createElement('button');
+el.className=(g==='my'?'myapp':'app')+' addtile';el.type='button';el.dataset.add=g;el.dataset.grid=g;
+const plus='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+el.innerHTML=(g==='my'?`<span class="addbox">${plus}</span>`:`<span class="tile addbox">${plus}</span>`)+'<span class="label">Add</span>';
+return el}
+function renderApps(){
+const main=$('grid'),my=$('mygrid');main.innerHTML='';my.innerHTML='';
+for(const a of gridApps('main'))main.append(tileEl(a,'main'));
+for(const a of gridApps('my'))my.append(tileEl(a,'my'));
+main.append(addTile('main'));my.append(addTile('my'))}
+function refreshApps(){renderApps();appLinks(native)}
+renderApps();
+
+let editing=false,drag=null,pressTimer=null,pressInfo=null,suppressClickUntil=0,pendingGrid='my';
+function setEditing(on){
+editing=on;document.body.classList.toggle('editing',on);$('editbar').hidden=!on;
+if(on){$('hint').textContent='Drag apps to move them. Tap \u00D7 to remove, + to add your own.';try{navigator.vibrate?.(15)}catch{}}
+else nextHint()}
+function removeApp(id){
+if(id.startsWith('c:'))appState.custom=appState.custom.filter(c=>c.id!==id);
+else if(!appState.removed.includes(id))appState.removed.push(id);
+saveApps();refreshApps()}
+function openAdd(g){pendingGrid=g;$('addName').value='';$('addUrl').value='';$('addErr').textContent='';openPanel('addapp');setTimeout(()=>$('addName').focus(),60)}
+$('addSave').onclick=()=>{
+const name=$('addName').value.trim();let url=$('addUrl').value.trim();
+if(!name||!url){$('addErr').textContent='Give the app a name and a web address.';return}
+if(!/^https?:\/\//i.test(url))url='https://'+url;
+let u;try{u=new URL(url)}catch{$('addErr').textContent='That web address does not look right.';return}
+const pal=PALETTE[[...name].reduce((s,c)=>s+c.charCodeAt(0),0)%PALETTE.length];
+appState.custom.push({id:'c:'+Date.now(),grid:pendingGrid,name,href:u.href,img:u.origin+'/apple-touch-icon.png',fb:u.origin+'/favicon.ico',a:pal[0],b:pal[1]});
+saveApps();refreshApps();$('dlg').close()};
+$('doneEdit').onclick=()=>setEditing(false);
+$('resetApps').onclick=()=>{if(confirm('Reset apps to the original layout? Apps you added will be removed.')){appState={order:{},removed:[],custom:[]};saveApps();refreshApps()}};
+$('editApps').onclick=()=>{$('dlg').close();setEditing(true)};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&editing&&!$('dlg').open)setEditing(false)});
+
+function startDrag(e,t){
+const r=t.getBoundingClientRect();
+const clone=t.cloneNode(true);clone.classList.add('dragclone');
+clone.style.width=r.width+'px';clone.style.height=r.height+'px';clone.style.left=r.left+'px';clone.style.top=r.top+'px';
+document.body.append(clone);t.classList.add('dragging-src');
+drag={t,clone,grid:t.dataset.grid,dx:e.clientX-r.left,dy:e.clientY-r.top};moveDrag(e)}
+function moveDrag(e){
+if(!drag)return;
+drag.clone.style.left=(e.clientX-drag.dx)+'px';drag.clone.style.top=(e.clientY-drag.dy)+'px';
+const gridEl=drag.grid==='my'?$('mygrid'):$('grid');
+const over=document.elementFromPoint(e.clientX,e.clientY)?.closest('.app,.myapp');
+if(over&&over!==drag.t&&over.dataset.grid===drag.grid&&!over.classList.contains('addtile')){
+const kids=[...gridEl.children],ti=kids.indexOf(drag.t),oi=kids.indexOf(over);
+if(ti<oi)gridEl.insertBefore(drag.t,over.nextSibling);else gridEl.insertBefore(drag.t,over)}}
+function endDrag(){
+if(!drag)return;
+drag.clone.remove();drag.t.classList.remove('dragging-src');
+const gridEl=drag.grid==='my'?$('mygrid'):$('grid');
+appState.order[drag.grid]=[...gridEl.children].filter(el=>el.dataset.id).map(el=>el.dataset.id);
+saveApps();drag=null;suppressClickUntil=Date.now()+350}
+function onPress(e){
+if(e.pointerType==='mouse'&&e.button>0)return;
+if(e.target.closest('.badge')||e.target.closest('.addtile'))return;
+const t=e.target.closest('.app,.myapp');if(!t)return;
+pressInfo={t,x:e.clientX,y:e.clientY};
+if(!editing)pressTimer=setTimeout(()=>{if(pressInfo){setEditing(true);startDrag(e,t)}},450)}
+function onGridClick(e){
+if(Date.now()<suppressClickUntil){e.preventDefault();e.stopPropagation();return}
+const badge=e.target.closest('.badge');
+if(badge){e.preventDefault();e.stopPropagation();removeApp(badge.dataset.remove);return}
+const add=e.target.closest('.addtile');
+if(add){e.preventDefault();e.stopPropagation();openAdd(add.dataset.add);return}
+if(editing){e.preventDefault();e.stopPropagation()}}
+for(const gridEl of [$('grid'),$('mygrid')]){
+gridEl.addEventListener('pointerdown',onPress);
+gridEl.addEventListener('click',onGridClick,true);
+gridEl.addEventListener('contextmenu',e=>e.preventDefault())}
+window.addEventListener('pointermove',e=>{
+if(drag){moveDrag(e);return}
+if(!pressInfo)return;
+const moved=Math.hypot(e.clientX-pressInfo.x,e.clientY-pressInfo.y);
+if(editing){if(moved>6)startDrag(e,pressInfo.t)}
+else if(moved>10){clearTimeout(pressTimer);pressInfo=null}});
+window.addEventListener('pointerup',()=>{clearTimeout(pressTimer);pressInfo=null;endDrag()});
+window.addEventListener('pointercancel',()=>{clearTimeout(pressTimer);pressInfo=null;endDrag()});
 
 /* Open the installed app. Android: intent link with a website fallback. iPhone and iPad: normal
    web links hand over to the app by themselves. Computers: app links for Spotify and WhatsApp. */
@@ -214,7 +360,7 @@ const DESK={'Spotify':'spotify:','WhatsApp':'whatsapp://'};
 function appLinks(on){
   for(const [name,,,,web] of APPS){
     if(!web.startsWith('http'))continue;
-    const el=[...$('grid').children].find(a=>a.textContent===name);
+    const el=[...$('grid').children].find(a=>a.textContent===name);if(!el)continue;
     let href=web,self=false;
     if(on&&!framed){
       if(android&&PKG[name]){
@@ -363,8 +509,8 @@ $('nightBtn').onclick=()=>{$('dlg').close();$('night').hidden=false;$('night').f
 $('night').onclick=()=>$('night').hidden=true;
 $('night').onkeydown=()=>$('night').hidden=true;
 $('fullBtn').onclick=async()=>{$('dlg').close();try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen();await navigator.wakeLock?.request('screen')}}catch{$('hint').textContent='Full screen is not available in this view.'}};
-const HINTS=['Change the wallpaper in Settings','Add your name in Settings for a personal greeting','Set a 25 minute timer for a focus session','Find the night clock and full screen in Settings'];
-let hi=0;const nextHint=()=>$('hint').textContent=HINTS[hi++%HINTS.length];nextHint();setInterval(nextHint,8000);
+const HINTS=['Press and hold an app to move or customise it','Change the wallpaper in Settings','Add your name in Settings for a personal greeting','Set a 25 minute timer for a focus session','Find the night clock and full screen in Settings'];
+let hi=0;const nextHint=()=>{if(!editing)$('hint').textContent=HINTS[hi++%HINTS.length]};nextHint();setInterval(nextHint,8000);
 </script>
 
 </body></html>
