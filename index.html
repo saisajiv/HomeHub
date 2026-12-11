@@ -133,6 +133,27 @@ h3{margin:4px 0 10px;font-size:1rem}
 .srow .scat{color:var(--dim);font-size:.8rem}
 .srow .get{flex:none}
 .srow .get.added{background:rgba(43,212,138,.25);color:#b9ffd9}
+/* App icon styles */
+.iconopts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:4px 0 8px}
+.iconopt{display:flex;flex-direction:column;align-items:center;gap:7px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:16px;padding:10px 4px;color:var(--ink);font-size:.82rem;cursor:pointer}
+.iconopt .sw{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:1.05rem}
+.iconopt.on{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.sw-colour{background:linear-gradient(145deg,#ff5a5a,#ff2e63);color:#fff}
+.sw-dark{background:#171a26;color:#ff5a5a}
+.sw-light{background:#f2f5fb;color:#ff2e63}
+.sw-clear{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);color:#fff}
+body[data-icons="dark"] .tile{background:#171a26;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 22px rgba(0,0,0,.35)}
+body[data-icons="dark"] .tile svg{stroke:var(--a)}
+body[data-icons="light"] .tile{background:#f2f5fb;box-shadow:inset 0 1px 0 #fff,0 10px 22px rgba(0,0,0,.25)}
+body[data-icons="light"] .tile svg{stroke:var(--b);filter:none}
+body[data-icons="clear"] .tile{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.30);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 10px 22px rgba(0,0,0,.20)}
+body[data-icons="clear"] .tile svg{stroke:#fff}
+body[data-icons="dark"] .tile img,body[data-icons="dark"] .myapp img{padding:11%;background:#171a26;box-sizing:border-box;border-radius:24%}
+body[data-icons="light"] .tile img,body[data-icons="light"] .myapp img{padding:11%;background:#f2f5fb;box-sizing:border-box;border-radius:24%}
+body[data-icons="clear"] .tile img,body[data-icons="clear"] .myapp img{padding:11%;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.30);box-sizing:border-box;border-radius:24%;opacity:.94}
+body[data-icons="dark"] .letterbox{background:#171a26!important}
+body[data-icons="light"] .letterbox{background:#f2f5fb!important;color:#2a2f45}
+body[data-icons="clear"] .letterbox{background:rgba(255,255,255,.10)!important;border:1px solid rgba(255,255,255,.30)}
 @media (max-width:860px){.mygrid{width:100%;max-width:520px;gap:14px 10px}.myapp .label{font-size:.74rem}}
 </style>
 
@@ -170,6 +191,14 @@ h3{margin:4px 0 10px;font-size:1rem}
     <h3>Apps</h3>
     <div class="row" style="margin-bottom:6px"><button class="btn" id="editApps">Move or customise apps</button></div>
     <p>Press and hold any app to move it, remove it, or add your own.</p>
+    <h3>App icons</h3>
+    <div class="iconopts" id="iconOpts">
+      <button class="iconopt" data-style="colour"><span class="sw sw-colour">Aa</span>Colourful</button>
+      <button class="iconopt" data-style="dark"><span class="sw sw-dark">Aa</span>Dark</button>
+      <button class="iconopt" data-style="light"><span class="sw sw-light">Aa</span>Light</button>
+      <button class="iconopt" data-style="clear"><span class="sw sw-clear">Aa</span>Clear</button>
+    </div>
+    <p>Changes how every app icon looks, in both grids. Your choice is saved on this device.</p>
     <h3>General</h3>
     <label class="field">Your name<input id="name" placeholder="Used in the greeting"></label>
     <label class="field">Clock format<select id="hour"><option value="12">12-hour</option><option value="24">24-hour</option></select></label>
@@ -436,6 +465,12 @@ function openStore(){$('storeSearch').value='';storeCat='All';renderChips();rend
 $('browseStore').onclick=()=>{openStore();openPanel('store')};
 document.addEventListener('click',e=>{if(e.target.closest('[data-open="store"]'))openStore()});
 renderChips();renderStore();
+
+/* App icon styles: colourful / dark / light / clear */
+let iconStyle=store.get('iconStyle','colour');
+function applyIconStyle(){document.body.dataset.icons=iconStyle;document.querySelectorAll('.iconopt').forEach(b=>b.classList.toggle('on',b.dataset.style===iconStyle))}
+$('iconOpts').addEventListener('click',e=>{const b=e.target.closest('[data-style]');if(!b)return;iconStyle=b.dataset.style;store.set('iconStyle',iconStyle);applyIconStyle()});
+applyIconStyle();
 
 /* Open the installed app. Android: intent link with a website fallback. iPhone and iPad: normal
    web links hand over to the app by themselves. Computers: app links for Spotify and WhatsApp. */
