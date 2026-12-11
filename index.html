@@ -430,8 +430,9 @@ saveApps();refreshApps()}
 renderStore()});
 $('storeSearch').addEventListener('input',renderStore);
 $('storeOwn').onclick=()=>openAdd('main');
-$('browseStore').onclick=()=>{renderChips();renderStore();openPanel('store')};
-document.addEventListener('click',e=>{if(e.target.closest('[data-open="store"]')){renderChips();renderStore()}});
+function openStore(){$('storeSearch').value='';storeCat='All';renderChips();renderStore()}
+$('browseStore').onclick=()=>{openStore();openPanel('store')};
+document.addEventListener('click',e=>{if(e.target.closest('[data-open="store"]'))openStore()});
 renderChips();renderStore();
 
 /* Open the installed app. Android: intent link with a website fallback. iPhone and iPad: normal
