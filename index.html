@@ -1972,9 +1972,10 @@ ctx.fillStyle='#eef3ff';ctx.font='700 19px system-ui';
 ctx.fillText(TURNS[Math.floor(dashT/6)%TURNS.length].slice(2),22,36);
 ctx.fillStyle='#8fa3c8';ctx.font='15px system-ui';
 ctx.fillText('to '+$('dDest').textContent,22,57);
+if(!realMap){
 if(Math.floor(dashT)%6===0)$('dTurn').textContent=TURNS[Math.floor(dashT/6)%TURNS.length];
 const remain=Math.max(1,Math.round((1-prog)*14));
-$('dEta').textContent=remain+' min · '+(remain*0.53).toFixed(1)+' km'}
+$('dEta').textContent=remain+' min · '+(remain*0.53).toFixed(1)+' km'}}
 function drawAdas(){
 const cv=$('adasCanvas');if(!cv)return;const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
 ctx.fillStyle='#0a1220';ctx.fillRect(0,0,W,H);
@@ -2041,7 +2042,9 @@ const name=rList[rIdx]?rList[rIdx].name:'—';
 $('cpStation').textContent=name;$('pStation').textContent=name;
 $('tpVol').textContent=Math.round(rAudio.volume*100)}
 function openDash(){
-dashOpen=true;$('dash').hidden=false;syncDashMedia();dashLoop();initRealMap();writeNavState()}
+dashOpen=true;$('dash').hidden=false;syncDashMedia();dashLoop();writeNavState();
+initRealMap().then(()=>{
+if(realMap){setTimeout(()=>{realMap.invalidateSize(true);if(navDest)routeTo(navDest)},400)}})}
 function closeDash(){
 dashOpen=false;$('dash').hidden=true;cancelAnimationFrame(dashRaf)}
 (function initDash(){
@@ -2091,7 +2094,8 @@ const g=await(await fetch('https://geocoding-api.open-meteo.com/v1/search?count=
 if(g.results&&g.results[0]){startPoint={lat:g.results[0].latitude,lon:g.results[0].longitude,label:g.results[0].name};return startPoint}}catch{}
 startPoint={lat:1.3521,lon:103.8198,label:'Singapore'};return startPoint}
 async function initRealMap(){
-if(realMap||typeof L==='undefined')return;
+if(realMap){setTimeout(()=>realMap.invalidateSize(true),200);return}
+if(typeof L==='undefined')return;
 try{
 const start=await resolveStart();
 realMap=L.map('realMap',{zoomControl:true,attributionControl:true}).setView([start.lat,start.lon],13);
@@ -2143,7 +2147,7 @@ if(p.dest&&p.dest.lat!=null)routeTo(p.dest);
 if(p.climate!=null){clTempVal=p.climate;$('clTemp').textContent=(+p.climate).toFixed(1)+'°C'}
 if(p.station&&p.station.url){
 const st={name:p.station.name,url:p.station.url,genre:p.station.genre||'',country:'',home:''};
-rList=[st,...FEATURED.filter(x=>x.url!==st.url)];rIdx=0;rUpdate();syncDashMedia();
+rList=[st,...FEATURED.filter(x=>x.url!==st.url)];rIdx=0;store.set('radioStation',JSON.stringify(st));rUpdate();syncDashMedia();
 toast('Home Nav: '+st.name+' — tap play on the radio')}
 if(p.dest)toast('Home Nav destination: '+p.dest.name);
 writeNavState()}
