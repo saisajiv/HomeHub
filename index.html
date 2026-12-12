@@ -531,23 +531,25 @@ applyIconStyle();
 
 /* Radio: live internet stations */
 const FEATURED=[
-{name:'Groove Salad',url:'https://ice4.somafm.com/groovesalad-128-mp3',genre:'Chill ambient',country:'USA',home:'somafm.com'},
-{name:'Drone Zone',url:'https://ice4.somafm.com/dronezone-128-mp3',genre:'Ambient',country:'USA',home:'somafm.com'},
-{name:'Lush',url:'https://ice4.somafm.com/lush-128-mp3',genre:'Mellow vocals',country:'USA',home:'somafm.com'},
-{name:'Secret Agent',url:'https://ice4.somafm.com/secretagent-128-mp3',genre:'Spy lounge',country:'USA',home:'somafm.com'},
-{name:'Illinois Street Lounge',url:'https://ice4.somafm.com/illstreet-128-mp3',genre:'Retro lounge',country:'USA',home:'somafm.com'},
-{name:'Sonic Universe',url:'https://ice4.somafm.com/sonicuniverse-128-mp3',genre:'Jazz',country:'USA',home:'somafm.com'},
-{name:'Boot Liquor',url:'https://ice4.somafm.com/bootliquor-128-mp3',genre:'Americana',country:'USA',home:'somafm.com'},
-{name:'DEF CON Radio',url:'https://ice4.somafm.com/defcon-128-mp3',genre:'Electronic',country:'USA',home:'somafm.com'},
-{name:'Radio Paradise',url:'https://stream.radioparadise.com/mp3-192',genre:'Eclectic rock',country:'USA',home:'radioparadise.com'},
-{name:'BBC World Service',url:'https://stream.live.vc.bbcmedia.co.uk/bbc_world_service',genre:'News',country:'UK',home:'bbc.co.uk'},
-{name:'KEXP',url:'https://kexp.streamguys1.com/kexp160.aac',genre:'Indie',country:'USA',home:'kexp.org'},
-{name:'Classic FM',url:'https://media-ssl.musicradio.com/ClassicFMMP3',genre:'Classical',country:'UK',home:'classicfm.com'},
-{name:'Capital FM',url:'https://media-ssl.musicradio.com/CapitalMP3',genre:'Pop hits',country:'UK',home:'capitalfm.com'},
-{name:'WNYC',url:'https://fm939.wnyc.org/wnycfm',genre:'Talk and news',country:'USA',home:'wnyc.org'},
-{name:'Bollywood Gaane Purane',url:'https://stream.zeno.fm/6n6ewddtad0uv',genre:'Hindi classics',country:'India',home:'zeno.fm'},
 {name:'BIG 92.7 FM',url:'https://stream.zeno.fm/dbstwo3dvhhtv',genre:'Hindi hits',country:'India',home:'zeno.fm'},
-{name:'Hindi Gold Radio',url:'https://azuracast.vibesounds.in:8010/radio.mp3',genre:'Hindi gold',country:'India',home:'vibesounds.in'}];
+{name:'Big FM Tamil',url:'https://stream.zeno.fm/r2gn1pgm4qruv',genre:'Tamil hits',country:'India',home:'zeno.fm'},
+{name:'90s Tamil Melodies',url:'https://stream.zeno.fm/tqnws2eafwzuv.aac',genre:'Tamil melodies',country:'India',home:'zeno.fm'},
+{name:'Radio Paradise',url:'https://stream.radioparadise.com/mp3-192',genre:'Eclectic rock',country:'USA',home:'radioparadise.com'},
+{name:'Groove Salad',url:'https://ice6.somafm.com/groovesalad-128-mp3',genre:'Chill ambient',country:'USA',home:'somafm.com'},
+{name:'Capital FM',url:'https://media-ssl.musicradio.com/CapitalMP3',genre:'Pop hits',country:'UK',home:'capitalfm.com'},
+{name:'Bollywood Gaane Purane',url:'https://stream.zeno.fm/6n6ewddtad0uv',genre:'Hindi classics',country:'India',home:'zeno.fm'},
+{name:'BBC World Service',url:'https://stream.live.vc.bbcmedia.co.uk/bbc_world_service',genre:'News',country:'UK',home:'bbc.co.uk'},
+{name:'Classic FM',url:'https://media-ssl.musicradio.com/ClassicFMMP3',genre:'Classical',country:'UK',home:'classicfm.com'},
+{name:'KEXP',url:'https://kexp.streamguys1.com/kexp160.aac',genre:'Indie',country:'USA',home:'kexp.org'},
+{name:'NTS Radio',url:'https://stream-relay-geo.ntslive.net/stream',genre:'Eclectic',country:'UK',home:'nts.live'},
+{name:'WNYC',url:'https://fm939.wnyc.org/wnycfm',genre:'Talk and news',country:'USA',home:'wnyc.org'},
+{name:'Drone Zone',url:'https://ice6.somafm.com/dronezone-128-mp3',genre:'Ambient',country:'USA',home:'somafm.com'},
+{name:'Lush',url:'https://ice6.somafm.com/lush-128-mp3',genre:'Mellow vocals',country:'USA',home:'somafm.com'},
+{name:'Secret Agent',url:'https://ice6.somafm.com/secretagent-128-mp3',genre:'Spy lounge',country:'USA',home:'somafm.com'},
+{name:'Illinois Street Lounge',url:'https://ice6.somafm.com/illstreet-128-mp3',genre:'Retro lounge',country:'USA',home:'somafm.com'},
+{name:'Sonic Universe',url:'https://ice6.somafm.com/sonicuniverse-128-mp3',genre:'Jazz',country:'USA',home:'somafm.com'},
+{name:'Boot Liquor',url:'https://ice6.somafm.com/bootliquor-128-mp3',genre:'Americana',country:'USA',home:'somafm.com'},
+{name:'DEF CON Radio',url:'https://ice6.somafm.com/defcon-128-mp3',genre:'Electronic',country:'USA',home:'somafm.com'}];
 const RB_HOSTS=['https://de1.api.radio-browser.info','https://de2.api.radio-browser.info','https://nl1.api.radio-browser.info'];
 const rAudio=$('rAudio');
 let rList=FEATURED.slice(),rIdx=0,rPlaying=false,rFails=0;
@@ -568,9 +570,11 @@ $('rPlay').setAttribute('aria-label',rPlaying?'Pause':'Play');
 $('rFav').classList.toggle('fav-on',!!st&&rIsFav(st));
 if(st&&'mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:st.name,artist:'Home Hub Radio',album:st.genre||'Live radio'});navigator.mediaSession.playbackState=rPlaying?'playing':'paused'}catch{}}
 document.querySelectorAll('#stList .get').forEach(b=>{const on=rPlaying&&b.dataset.url===(st&&st.url);b.textContent=on?'Playing':'Play';b.classList.toggle('playing',on)})}
+let rWatch=null;
+function rArmWatch(){clearTimeout(rWatch);rWatch=setTimeout(()=>{if(!rPlaying&&rAudio.src){rFails++;if(rFails<=3){$('rSub').textContent='Station is slow to start, trying the next one...';rStep(1)}else{$('rSub').textContent='Stations are not responding right now. Pick one from Stations.';rUpdate()}}},12000)}
 function rPlay(st){
 const i=rList.findIndex(x=>x.url===st.url);if(i>=0)rIdx=i;else{rList=[st,...rList];rIdx=0}
-rAudio.src=st.url;rAudio.play().then(()=>{rFails=0}).catch(()=>{});
+rAudio.src=st.url;rArmWatch();rAudio.play().then(()=>{rFails=0}).catch(()=>{});
 store.set('radioStation',JSON.stringify(st));
 if(st.uuid){fetch(RB_HOSTS[0]+'/json/url/'+st.uuid).catch(()=>{})}
 rUpdate()}
@@ -580,8 +584,8 @@ $('rNext').onclick=()=>rStep(1);
 $('rPrev').onclick=()=>rStep(-1);
 $('rVol').addEventListener('input',e=>{rAudio.volume=e.target.value/100;store.set('radioVol',e.target.value)});
 $('rFav').onclick=()=>{const st=rList[rIdx];if(!st)return;toggleFav(st);rUpdate();renderStations()};
-rAudio.addEventListener('playing',()=>{rPlaying=true;rFails=0;rUpdate()});
-rAudio.addEventListener('pause',()=>{rPlaying=false;rUpdate()});
+rAudio.addEventListener('playing',()=>{rPlaying=true;rFails=0;clearTimeout(rWatch);rUpdate()});
+rAudio.addEventListener('pause',()=>{rPlaying=false;clearTimeout(rWatch);rUpdate()});
 rAudio.addEventListener('error',()=>{if(!rAudio.src)return;rFails++;$('rSub').textContent='Station unavailable, trying the next one...';if(rFails<=3)setTimeout(()=>rStep(1),900);else{rPlaying=false;$('rSub').textContent='That station is not responding. Pick another one.';rUpdate()}});
 if('mediaSession' in navigator){try{navigator.mediaSession.setActionHandler('play',()=>rAudio.play());navigator.mediaSession.setActionHandler('pause',()=>rAudio.pause());navigator.mediaSession.setActionHandler('nexttrack',()=>rStep(1));navigator.mediaSession.setActionHandler('previoustrack',()=>rStep(-1))}catch{}}
 function toggleFav(st){if(rIsFav(st))rFavs=rFavs.filter(f=>f.url!==st.url);else rFavs.push({name:st.name,url:st.url,genre:st.genre||'',country:st.country||'',home:st.home||'',uuid:st.uuid||''});store.set('radioFavs',JSON.stringify(rFavs))}
@@ -617,7 +621,7 @@ else if(stMode&&stMode.startsWith('lang:'))params+='&language='+encodeURICompone
 const d=await rbFetch(params);
 if(d===null){$('stCount').textContent='Could not reach the station list. Check your connection and try again.';return}
 stResults=rbMap(d);renderStations()}
-$('stSearch').addEventListener('input',()=>{clearTimeout(stTimer);stTimer=setTimeout(loadStations,450)});
+$('stSearch').addEventListener('input',()=>{if($('stSearch').value.trim()&&stMode!==null){stMode=null;renderStChips()}clearTimeout(stTimer);stTimer=setTimeout(loadStations,450)});
 $('stList').addEventListener('click',e=>{
 const fav=e.target.closest('[data-fav]');
 if(fav){const st=stResults.find(x=>x.url===fav.dataset.fav);if(st){toggleFav(st);renderStations();rUpdate()}return}
