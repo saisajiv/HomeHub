@@ -265,6 +265,15 @@ body[data-font="playfair"]{--font:'Playfair Display',serif}
 body[data-font="mono"]{--font:'JetBrains Mono',monospace}
 body[data-font="baloo"]{--font:'Baloo 2',system-ui,sans-serif}
 body[data-clock="bold"] .clock{font-weight:800;letter-spacing:-.02em}
+body[data-clock="aura"] .clock{font-weight:800;letter-spacing:-.02em;position:relative;
+background:linear-gradient(115deg,#ffffff 10%,var(--accent) 38%,#9a6bff 62%,#ffffff 90%);
+background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+filter:drop-shadow(0 0 16px color-mix(in srgb,var(--accent) 70%,transparent)) drop-shadow(0 0 48px color-mix(in srgb,var(--accent) 40%,transparent));
+animation:auraShift 7s ease-in-out infinite,auraPulse 3.2s ease-in-out infinite}
+body[data-clock="aura"] .clock small{font-weight:700}
+@keyframes auraShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes auraPulse{0%,100%{filter:drop-shadow(0 0 14px color-mix(in srgb,var(--accent) 60%,transparent)) drop-shadow(0 0 40px color-mix(in srgb,var(--accent) 32%,transparent))}
+50%{filter:drop-shadow(0 0 22px color-mix(in srgb,var(--accent) 85%,transparent)) drop-shadow(0 0 64px color-mix(in srgb,var(--accent) 50%,transparent))}}
 body[data-clock="outline"] .clock{color:transparent;-webkit-text-stroke:2px #fff}
 body[data-clock="mono"] .clock{font-family:'JetBrains Mono',monospace;font-weight:700}
 body[data-clock="round"] .clock{font-family:'Baloo 2',sans-serif;font-weight:800}
@@ -1749,11 +1758,11 @@ $('toolBack').onclick=()=>{$('toolsHome').hidden=false;$('toolView').hidden=true
 const THEMES=[['ocean','Ocean'],['sunset','Sunset'],['forest','Forest'],['grape','Grape'],['rose','Rose'],['gold','Gold'],['ice','Ice'],['mono','Mono']];
 const ACCENTS=['#35d0ff','#ff5a7a','#ff8a1f','#2bd48a','#9a6bff','#ffc42e','#38d9c0','#4da3ff','#ff7ab6','#ffffff'];
 const FONTS=[['figtree','Figtree'],['poppins','Poppins'],['grotesk','Grotesk'],['playfair','Playfair'],['mono','Mono'],['baloo','Baloo']];
-const CLOCKS=[['classic','Classic'],['bold','Bold'],['outline','Outline'],['mono','Mono'],['round','Round']];
+const CLOCKS=[['aura','✨ Aura'],['classic','Classic'],['bold','Bold'],['outline','Outline'],['mono','Mono'],['round','Round']];
 function applyAppearance(){
 document.body.dataset.theme=store.get('theme','ocean');
 document.body.dataset.font=store.get('font','figtree');
-document.body.dataset.clock=store.get('clockStyle','classic');
+document.body.dataset.clock=store.get('clockStyle','aura');
 const acc=store.get('accent','');
 if(acc)document.documentElement.style.setProperty('--accent',acc);
 else document.documentElement.style.removeProperty('--accent');
@@ -1767,7 +1776,7 @@ el.append(b)}}
 function renderAppearanceRows(){
 chipRow($('themeRow'),THEMES,'theme','ocean');
 chipRow($('fontRow'),FONTS,'font','figtree');
-chipRow($('clockRow'),CLOCKS,'clockStyle','classic');
+chipRow($('clockRow'),CLOCKS,'clockStyle','aura');
 const row=$('accentRow');if(!row)return;
 const cur=store.get('accent','');row.innerHTML='';
 for(const c of ACCENTS){
