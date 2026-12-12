@@ -3,7 +3,7 @@
 <title>Home Hub Display</title>
 <meta name="claude:search" content="A smart-display style home screen with a live clock, weather, a square grid of labelled app shortcuts, wallpaper choices, a timer, calculator and notes. Resembles an Echo Show or Alexa home screen.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700&family=Poppins:wght@400;600;800&family=Space+Grotesk:wght@400;600;700&family=Playfair+Display:wght@500;700&family=JetBrains+Mono:wght@400;700&family=Baloo+2:wght@500;700;800&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <style>
 /* Layout: full-bleed wallpaper; ambient column (clock, weather, timer) beside a square 4x4 launcher */
@@ -237,6 +237,52 @@ body[data-icons="clear"] .letterbox{background:rgba(255,255,255,.10)!important;b
 .micbtn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .micbtn.listening{background:#e63b4e;color:#fff;animation:pulse 1.2s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(230,59,78,.55)}70%{box-shadow:0 0 0 16px rgba(230,59,78,0)}100%{box-shadow:0 0 0 0 rgba(230,59,78,0)}}
+.topbtn{flex:none;background:var(--glass);border:1px solid var(--line);border-radius:99px;padding:11px 18px;backdrop-filter:blur(14px);font-weight:700;color:var(--ink)}
+.wstrip{display:flex;gap:12px;overflow-x:auto;padding:2px;scrollbar-width:none}
+.wstrip::-webkit-scrollbar{display:none}
+.wcard{flex:0 0 228px;background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:14px 16px;backdrop-filter:blur(14px);min-height:118px}
+.wcard h4{margin:0 0 8px;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.wcard .big{font-size:1.7rem;font-weight:800;line-height:1.15}
+.wcard p{margin:4px 0;color:var(--dim);font-size:.9rem;line-height:1.45}
+.wcard button{background:rgba(255,255,255,.1);border:1px solid var(--line);color:var(--ink);border-radius:99px;padding:7px 14px;font-weight:700;cursor:pointer}
+.wcard input,.wcard select{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:7px 9px;font:inherit;width:100%;margin:4px 0}
+.glist{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gitem{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:left;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.gitem .gi{font-size:1.5rem}
+.gitem small{display:block;color:var(--dim);font-weight:500}
+.switch{margin-left:auto;flex:none;width:46px;height:26px;border-radius:99px;background:rgba(255,255,255,.15);position:relative;border:0;cursor:pointer}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.switch.on{background:var(--accent)}
+.switch.on::after{left:23px}
+.trow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.tchip{background:rgba(255,255,255,.08);border:2px solid var(--line);color:var(--ink);border-radius:99px;padding:8px 16px;font-weight:700;cursor:pointer}
+.tchip.on{border-color:var(--accent);background:rgba(53,208,255,.15)}
+.accentdot{width:38px;height:38px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
+.accentdot.on{border-color:#fff}
+body[data-font="poppins"]{--font:'Poppins',system-ui,sans-serif}
+body[data-font="grotesk"]{--font:'Space Grotesk',system-ui,sans-serif}
+body[data-font="playfair"]{--font:'Playfair Display',serif}
+body[data-font="mono"]{--font:'JetBrains Mono',monospace}
+body[data-font="baloo"]{--font:'Baloo 2',system-ui,sans-serif}
+body[data-clock="bold"] .clock{font-weight:800;letter-spacing:-.02em}
+body[data-clock="outline"] .clock{color:transparent;-webkit-text-stroke:2px #fff}
+body[data-clock="mono"] .clock{font-family:'JetBrains Mono',monospace;font-weight:700}
+body[data-clock="round"] .clock{font-family:'Baloo 2',sans-serif;font-weight:800}
+body[data-theme="sunset"]{--accent:#ff8a5c;--panel:#2a1830;--glass:rgba(42,20,36,.5)}
+body[data-theme="forest"]{--accent:#2bd48a;--panel:#10241c;--glass:rgba(10,32,24,.5)}
+body[data-theme="grape"]{--accent:#b388ff;--panel:#211538;--glass:rgba(30,18,54,.5)}
+body[data-theme="rose"]{--accent:#ff5a7a;--panel:#2c1420;--glass:rgba(44,16,30,.5)}
+body[data-theme="gold"]{--accent:#ffc42e;--panel:#2a2110;--glass:rgba(42,32,12,.5)}
+body[data-theme="ice"]{--accent:#7dd7ff;--panel:#122536;--glass:rgba(16,38,56,.5)}
+body[data-theme="mono"]{--accent:#ffffff;--panel:#1a1a1e;--glass:rgba(20,20,24,.55)}
+.gamebox{text-align:center}
+.gamebox canvas{background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:16px;max-width:100%}
+.memgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:320px;margin:10px auto}
+.memcard{aspect-ratio:1;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.08);font-size:1.7rem;cursor:pointer;color:var(--ink)}
+.memcard.done{background:rgba(43,212,138,.25)}
+.ttt{display:grid;grid-template-columns:repeat(3,84px);gap:8px;justify-content:center;margin:12px auto}
+.ttt button{height:84px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.07);font-size:2.2rem;font-weight:800;color:var(--ink);cursor:pointer}
+.toolout{font-size:1.25rem;font-weight:800;margin:10px 0;word-break:break-all}
 @media (max-width:860px){.mygrid{width:100%;max-width:520px;gap:14px 10px}.myapp .label{font-size:.74rem}}
 </style>
 
@@ -245,6 +291,9 @@ body[data-icons="clear"] .letterbox{background:rgba(255,255,255,.10)!important;b
   <div class="top">
     <div class="search"><input id="q" placeholder="Search the web" aria-label="Search the web"><a id="go" href="https://www.google.com/" target="_blank" rel="noopener">Search</a></div>
     <button class="micbtn" id="micBtn" aria-label="Voice control"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <button class="topbtn" id="widgetsBtn">Widgets</button>
+    <button class="topbtn" id="gamesBtn">Games</button>
+    <button class="topbtn" id="toolsBtn">Tools</button>
   </div>
   <section class="radio" aria-label="Radio">
     <div class="rnow">
@@ -263,6 +312,7 @@ body[data-icons="clear"] .letterbox{background:rgba(255,255,255,.10)!important;b
     </div>
     <audio id="rAudio" preload="none"></audio>
   </section>
+  <div class="wstrip" id="wstrip" hidden></div>
   <div class="stage">
     <section class="ambient">
       <p class="hello" id="hello"></p>
@@ -312,6 +362,13 @@ body[data-icons="clear"] .letterbox{background:rgba(255,255,255,.10)!important;b
     <p id="frameCount" role="status"></p>
     <div class="row" style="margin-bottom:6px"><button class="btn" id="framePreview">Preview photo frame</button><button class="btn" id="frameClear">Remove photos</button></div>
     <p>Photos are stored only in this browser. With no photos, the frame shows Home Hub wallpapers.</p>
+    <h3>Appearance</h3>
+    <p>Theme</p><div class="trow" id="themeRow"></div>
+    <p>Accent colour</p><div class="trow" id="accentRow"></div>
+    <p>Font</p><div class="trow" id="fontRow"></div>
+    <p>Clock style</p><div class="trow" id="clockRow"></div>
+    <h3>About Home Hub</h3>
+    <div id="featureCount"></div>
     <h3>General</h3>
     <label class="field">Your name<input id="name" placeholder="Used in the greeting"></label>
     <label class="field">Clock format<select id="hour"><option value="12">12-hour</option><option value="24">24-hour</option></select></label>
@@ -335,6 +392,18 @@ body[data-icons="clear"] .letterbox{background:rgba(255,255,255,.10)!important;b
     <p id="stCount" role="status"></p>
     <div class="stlist" id="stList"></div>
     <p>Thousands of live stations from Radio Browser. Tap Play, tap the heart to keep a favourite.</p>
+  </div>
+  <div data-panel="widgets" data-title="Widgets">
+    <p>Turn widgets on and they appear in a strip under the radio. Your picks save to your profile.</p>
+    <div class="glist" id="widgetGallery"></div>
+  </div>
+  <div data-panel="games" data-title="Games">
+    <div id="gamesHome"><div class="glist" id="gamesList"></div></div>
+    <div id="gameView" hidden><div class="row" style="margin-bottom:10px"><button class="btn" id="gameBack">← All games</button></div><div class="gamebox" id="gameBox"></div></div>
+  </div>
+  <div data-panel="tools" data-title="Tools">
+    <div id="toolsHome"><div class="glist" id="toolsList"></div></div>
+    <div id="toolView" hidden><div class="row" style="margin-bottom:10px"><button class="btn" id="toolBack">← All tools</button></div><div id="toolBox"></div></div>
   </div>
   <div data-panel="sounds" data-title="Ambient sounds">
     <p>Mix calming sounds for studying or sleeping. Your mix is saved to your profile.</p>
@@ -362,7 +431,7 @@ body[data-icons="clear"] .letterbox{background:rgba(255,255,255,.10)!important;b
 
 <script>
 const $=id=>document.getElementById(id);
-const PER_PROFILE=new Set(['apps','iconStyle','radioFavs','radioStation','radioVol','wall3','photo','rotate','notes','sounds','frameMins']);
+const PER_PROFILE=new Set(['apps','iconStyle','radioFavs','radioStation','radioVol','wall3','photo','rotate','notes','sounds','frameMins','widgets','widgetState','theme','accent','font','clockStyle']);
 let NS='';
 const store={get(k,d){try{return localStorage.getItem('hub.'+(PER_PROFILE.has(k)&&NS?NS+'.':'')+k)??d}catch{return d}},
 set(k,v){try{localStorage.setItem('hub.'+(PER_PROFILE.has(k)&&NS?NS+'.':'')+k,v);return true}catch{return false}}};
@@ -739,7 +808,8 @@ if(custom)thumb(-1,'My photo',custom);
 setWall(wi);$('rotate').checked=store.get('rotate','')==='1'}catch{}
 try{$('notes').value=store.get('notes','')}catch{}
 try{loadSoundsMix()}catch{}
-try{armFrame()}catch{}}
+try{armFrame()}catch{}
+try{renderWidgets();applyAppearance()}catch{}}
 function enterAs(p){
 activeProfile=p?p.id:'guest';store.set('activeProfile',activeProfile);
 NS='p.'+activeProfile;migrateLegacy();
@@ -1188,6 +1258,538 @@ rec.onerror=e=>{btn.classList.remove('listening');
 toast(e.error==='not-allowed'?'Microphone permission was blocked. Allow it in the browser settings.':'I did not catch that. Tap the mic and try again.')};
 rec.onend=()=>btn.classList.remove('listening');
 try{rec.start()}catch{btn.classList.remove('listening');toast('Voice control could not start.')}}})();
+
+
+/* Mega Pack: widgets */
+const QUOTES=['The best way to predict the future is to invent it.','Small steps every day beat big steps someday.','Curiosity is the engine of achievement.','Make it work, then make it beautiful.','A year from now you will wish you had started today.','Imagination is more important than knowledge.','Done is better than perfect.','The expert in anything was once a beginner.','Stay hungry, stay foolish.','What we achieve inwardly will change outer reality.','Whether you think you can or you cannot, you are right.','Simplicity is the soul of efficiency.','First solve the problem. Then write the code.','Learning never exhausts the mind.'];
+const JOKES=['Why do programmers prefer dark mode? Because light attracts bugs.','Why did the scarecrow win an award? He was outstanding in his field.','What do you call a fish without eyes? A fsh.','Why did the maths book look sad? It had too many problems.','What did one wall say to the other? I will meet you at the corner.','Why do cows have hooves instead of feet? Because they lactose.','What do you call cheese that is not yours? Nacho cheese.','Why did the bicycle fall over? It was two-tired.','How does a penguin build its house? Igloos it together.','What did the ocean say to the beach? Nothing, it just waved.'];
+const FACTS=['Honey never spoils. Archaeologists found 3000-year-old honey in Egyptian tombs, still edible.','Octopuses have three hearts.','Bananas are berries, but strawberries are not.','The first computer bug was a real moth, found in 1947.','Sea otters hold hands while sleeping so they do not drift apart.','A day on Venus is longer than a year on Venus.','Hot water can freeze faster than cold water. It is called the Mpemba effect.','Your nose can remember 50000 different scents.','Wombat poop is cube-shaped.','The Eiffel Tower grows taller in summer as the iron expands.'];
+const WORDS=[['serendipity','finding something good by accident'],['ephemeral','lasting a very short time'],['luminous','full of light'],['tenacious','never giving up'],['whimsical','playfully quaint'],['resilient','bouncing back quickly'],['meticulous','very careful and precise'],['vivid','bright and clear'],['curious','eager to know'],['brilliant','very bright or clever']];
+function daySeed(){const d=new Date();return d.getFullYear()*372+d.getMonth()*31+d.getDate()}
+function wState(){try{return JSON.parse(store.get('widgetState','{}'))}catch{return{}}}
+function wSave(st){store.set('widgetState',JSON.stringify(st))}
+const WIDGETS=[
+['countdown','⏳','Countdown','Days to a big day',(el,st,save)=>{
+const c=st.countdown||{};
+const days=c.date?Math.ceil((new Date(c.date)-new Date().setHours(0,0,0,0))/864e5):null;
+el.innerHTML=(days===null?'<p>Pick a date to count down to.</p>':`<div class="big">${days}</div><p>days to ${c.label||'the big day'}</p>`)+
+`<input type="text" placeholder="Label (e.g. Holidays)" value="${c.label||''}" data-k="label"><input type="date" value="${c.date||''}" data-k="date">`;
+el.querySelectorAll('input').forEach(i=>i.onchange=()=>{st.countdown={...(st.countdown||{}),[i.dataset.k]:i.value};save();renderWidgets()})}],
+['stopwatch','⏱️','Stopwatch','Time anything',(el)=>{
+let t0=0,acc=0,iv=null;
+el.innerHTML='<div class="big">00:00.0</div><button data-a="t">Start</button> <button data-a="r">Reset</button>';
+const disp=el.querySelector('.big'),btn=el.querySelector('[data-a=t]');
+const fmt=ms=>{const s=ms/1000;return String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0')+'.'+Math.floor(s%1*10)};
+btn.onclick=()=>{if(iv){acc+=Date.now()-t0;clearInterval(iv);iv=null;btn.textContent='Start'}
+else{t0=Date.now();iv=setInterval(()=>disp.textContent=fmt(acc+Date.now()-t0),100);btn.textContent='Pause'}};
+el.querySelector('[data-a=r]').onclick=()=>{acc=0;if(iv){clearInterval(iv);iv=null;btn.textContent='Start'}disp.textContent='00:00.0'}}],
+['pomodoro','🍅','Pomodoro','25 minute focus',(el)=>{
+let left=1500,iv=null;
+el.innerHTML='<div class="big">25:00</div><p>Focus, then take a 5 minute break.</p><button>Start focus</button>';
+const disp=el.querySelector('.big'),btn=el.querySelector('button');
+btn.onclick=()=>{if(iv){clearInterval(iv);iv=null;btn.textContent='Resume';return}
+btn.textContent='Pause';
+iv=setInterval(()=>{left--;disp.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+if(left<=0){clearInterval(iv);iv=null;left=1500;disp.textContent='25:00';btn.textContent='Start focus';toast('Pomodoro done. Take a break!');speak('Focus time done. Take a break.')}},1000)}}],
+['breathing','🫧','Breathing','Calm in a minute',(el)=>{
+el.innerHTML='<div class="big" style="transition:transform 4s ease">●</div><p data-t>Tap start, breathe with the circle.</p><button>Start</button>';
+const dot=el.querySelector('.big'),txt=el.querySelector('[data-t]'),btn=el.querySelector('button');let on=false,iv=null;
+btn.onclick=()=>{on=!on;btn.textContent=on?'Stop':'Start';
+if(!on){clearInterval(iv);dot.style.transform='scale(1)';txt.textContent='Tap start, breathe with the circle.';return}
+const cycle=()=>{txt.textContent='Breathe in…';dot.style.transform='scale(1.9)';
+setTimeout(()=>{if(on)txt.textContent='Hold…'},4000);
+setTimeout(()=>{if(on){txt.textContent='Breathe out…';dot.style.transform='scale(1)'}},7000)};
+cycle();iv=setInterval(cycle,11000)}}],
+['water','💧','Water','Glasses today',(el,st,save)=>{
+const today=new Date().toDateString();
+if(!st.water||st.water.day!==today)st.water={day:today,n:0};
+el.innerHTML=`<div class="big">${'🥛'.repeat(Math.min(st.water.n,8))||'—'}</div><p>${st.water.n} of 8 glasses</p><button data-a="-">−</button> <button data-a="+">+ Drink</button>`;
+el.querySelectorAll('button').forEach(b=>b.onclick=()=>{st.water.n=Math.max(0,st.water.n+(b.dataset.a==='+'?1:-1));save();renderWidgets()})}],
+['habit','🔥','Habit streak','One good habit daily',(el,st,save)=>{
+const today=new Date().toDateString();
+st.habit=st.habit||{name:'Practice piano',streak:0,last:''};
+const done=st.habit.last===today;
+el.innerHTML=`<div class="big">🔥 ${st.habit.streak}</div><p>${st.habit.name}${done?' — done today ✓':''}</p>
+<input type="text" value="${st.habit.name}" aria-label="Habit name">
+<button ${done?'disabled':''}>${done?'Done today':'I did it today'}</button>`;
+el.querySelector('input').onchange=e=>{st.habit.name=e.target.value;save()};
+el.querySelector('button').onclick=()=>{st.habit.streak++;st.habit.last=today;save();renderWidgets()}}],
+['mood','😊','Mood','How is today?',(el,st,save)=>{
+const today=new Date().toDateString();
+st.mood=st.mood||{};
+el.innerHTML=`<p>${st.mood[today]?'Today feels '+st.mood[today]:'Tap how today feels.'}</p>
+<div style="font-size:1.8rem;display:flex;gap:6px">${['😄','🙂','😐','😴','😢','🤩'].map(m=>`<button style="background:none;border:0;font-size:1.8rem;padding:2px" data-m="${m}">${m}</button>`).join('')}</div>`;
+el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{st.mood[today]=b.dataset.m;save();renderWidgets()})}],
+['quote','💬','Quote','Daily inspiration',(el)=>{
+el.innerHTML=`<p style="font-size:1.02rem;color:var(--ink)">“${QUOTES[daySeed()%QUOTES.length]}”</p>`}],
+['joke','😂','Joke','Tap for a laugh',(el)=>{
+let i=Math.floor(Math.random()*JOKES.length);
+el.innerHTML=`<p>${JOKES[i]}</p><button>Another</button>`;
+el.querySelector('button').onclick=()=>{i=(i+1)%JOKES.length;el.querySelector('p').textContent=JOKES[i]}}],
+['fact','🧠','Fun fact','Wow your friends',(el)=>{
+let i=Math.floor(Math.random()*FACTS.length);
+el.innerHTML=`<p>${FACTS[i]}</p><button>Another</button>`;
+el.querySelector('button').onclick=()=>{i=(i+1)%FACTS.length;el.querySelector('p').textContent=FACTS[i]}}],
+['word','📖','Word of the day','Grow your vocabulary',(el)=>{
+const [w,d]=WORDS[daySeed()%WORDS.length];
+el.innerHTML=`<div class="big">${w}</div><p>${d}</p>`}],
+['dice','🎲','Dice','Roll two dice',(el)=>{
+el.innerHTML='<div class="big">⚀ ⚀</div><button>Roll</button>';
+const faces=['⚀','⚁','⚂','⚃','⚄','⚅'],disp=el.querySelector('.big');
+el.querySelector('button').onclick=()=>{let n=0;const iv=setInterval(()=>{
+disp.textContent=faces[Math.floor(Math.random()*6)]+' '+faces[Math.floor(Math.random()*6)];
+if(++n>8)clearInterval(iv)},70)}}],
+['coin','🪙','Coin flip','Heads or tails',(el)=>{
+el.innerHTML='<div class="big">🪙</div><p>Tap flip</p><button>Flip</button>';
+el.querySelector('button').onclick=()=>{const h=Math.random()<.5;
+el.querySelector('.big').textContent=h?'👑':'⭐';
+el.querySelector('p').textContent=h?'Heads!':'Tails!'}}],
+['random','🔢','Random number','Pick a number',(el)=>{
+el.innerHTML='<div class="big">?</div><div style="display:flex;gap:6px"><input type="number" value="1" aria-label="From"><input type="number" value="100" aria-label="To"></div><button>Pick</button>';
+el.querySelector('button').onclick=()=>{const [a,b]=[...el.querySelectorAll('input')].map(i=>+i.value||0);
+el.querySelector('.big').textContent=Math.floor(Math.random()*(Math.max(a,b)-Math.min(a,b)+1))+Math.min(a,b)}}],
+['worldclock','🌍','World clock','Times around the world',(el)=>{
+const cities=[['Singapore','Asia/Singapore'],['Chennai','Asia/Kolkata'],['Dubai','Asia/Dubai'],['London','Europe/London'],['New York','America/New_York']];
+const draw=()=>{el.innerHTML=cities.map(([n,tz])=>`<p style="display:flex;justify-content:space-between;color:var(--ink)"><span>${n}</span><b>${new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit',timeZone:tz})}</b></p>`).join('')};
+draw();clearInterval(window.__wcIv);window.__wcIv=setInterval(()=>{if(document.body.contains(el))draw()},30000)}],
+['moon','🌙','Moon phase','Tonight\u2019s moon',(el)=>{
+const synodic=29.53058867,known=new Date('2000-01-06T18:14:00Z');
+const age=((Date.now()-known)/864e5)%synodic;
+const names=['New moon','Waxing crescent','First quarter','Waxing gibbous','Full moon','Waning gibbous','Last quarter','Waning crescent'];
+const icons=['🌑','🌒','🌓','🌔','🌕','🌖','🌗','🌘'];
+const i=Math.floor(age/synodic*8)%8;
+el.innerHTML=`<div class="big">${icons[i]}</div><p>${names[i]} · ${Math.round(age)} days old</p>`}],
+['sun','🌅','Sun times','Sunrise and sunset',(el)=>{
+el.innerHTML='<p>Loading sun times…</p>';
+(async()=>{try{
+const city=store.get('city','New Delhi');
+const g=await(await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(city))).json();
+const l=g.results[0];
+const d=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${l.latitude}&longitude=${l.longitude}&daily=sunrise,sunset,uv_index_max&timezone=auto&forecast_days=1`)).json();
+const fmt=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+el.innerHTML=`<p style="color:var(--ink)">🌅 Sunrise <b>${fmt(d.daily.sunrise[0])}</b><br>🌇 Sunset <b>${fmt(d.daily.sunset[0])}</b><br>☀️ UV max <b>${Math.round(d.daily.uv_index_max[0])}</b> in ${l.name}</p>`;
+}catch{el.innerHTML='<p>Sun times unavailable right now.</p>'}})()}],
+['calendar','📅','Calendar','This month',(el)=>{
+const now=new Date(),y=now.getFullYear(),m=now.getMonth();
+const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+let cells='SMTWTFS'.split('').map(d=>`<span style="color:var(--dim);font-weight:700">${d}</span>`).join('');
+for(let i=0;i<first;i++)cells+='<span></span>';
+for(let d=1;d<=days;d++)cells+=`<span style="${d===now.getDate()?'background:var(--accent);color:#05202b;border-radius:50%;font-weight:800':''}">${d}</span>`;
+el.innerHTML=`<p style="color:var(--ink);font-weight:700">${now.toLocaleDateString([],{month:'long',year:'numeric'})}</p>
+<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:.85rem">${cells}</div>`}],
+['holidays','🎉','Next holiday','Countdown to celebrate',(el)=>{
+const now=new Date(),y=now.getFullYear();
+const list=[['New Year',0,1],['Pongal',0,14],['Republic Day',0,26],['Independence Day',7,15],['Gandhi Jayanti',9,2],['Christmas',11,25]];
+let best=null;
+for(const [n,m,d] of list){for(const yy of[y,y+1]){const dt=new Date(yy,m,d);
+const diff=Math.ceil((dt-new Date().setHours(0,0,0,0))/864e5);
+if(diff>=0&&(!best||diff<best.diff))best={n,diff,dt}}}
+el.innerHTML=`<div class="big">${best.diff} days</div><p>to ${best.n} (${best.dt.toLocaleDateString([],{day:'numeric',month:'long'})})</p>`}],
+['battery','🔋','Battery','This device',(el)=>{
+if(!navigator.getBattery){el.innerHTML='<p>Battery info is not available in this browser.</p>';return}
+navigator.getBattery().then(b=>{
+const draw=()=>el.innerHTML=`<div class="big">${Math.round(b.level*100)}%</div><p>${b.charging?'⚡ Charging':'On battery'}</p>`;
+draw();b.onlevelchange=draw;b.onchargingchange=draw})}],
+['age','🎂','Days alive','Your age in days',(el,st,save)=>{
+const c=st.age||{};
+const days=c.dob?Math.floor((Date.now()-new Date(c.dob))/864e5):null;
+el.innerHTML=(days===null?'<p>Pick your birthday.</p>':`<div class="big">${days.toLocaleString()}</div><p>days alive 🎉</p>`)+
+`<input type="date" value="${c.dob||''}">`;
+el.querySelector('input').onchange=e=>{st.age={dob:e.target.value};save();renderWidgets()}}],
+['gratitude','🙏','Gratitude','One good thing today',(el,st,save)=>{
+const today=new Date().toDateString();
+st.gratitude=st.gratitude||{};
+el.innerHTML=`<p>${st.gratitude[today]?'“'+st.gratitude[today]+'”':'What made you smile today?'}</p>
+<input type="text" placeholder="One good thing…" value="${st.gratitude[today]||''}">`;
+el.querySelector('input').onchange=e=>{st.gratitude[today]=e.target.value;save();renderWidgets()}}],
+['goal','🎯','Today\u2019s goal','One goal, done today',(el,st,save)=>{
+const today=new Date().toDateString();
+if(!st.goal||st.goal.day!==today)st.goal={day:today,text:'',done:false};
+el.innerHTML=`<input type="text" placeholder="Today I will…" value="${st.goal.text}">
+<button>${st.goal.done?'✓ Done! Great job':'Mark done'}</button>`;
+el.querySelector('input').onchange=e=>{st.goal.text=e.target.value;save()};
+el.querySelector('button').onclick=()=>{st.goal.done=!st.goal.done;save();renderWidgets()}}],
+['compass','🧭','Lucky colour','Your colour today',(el)=>{
+const cols=[['Cyan','#35d0ff'],['Coral','#ff7a59'],['Gold','#ffc42e'],['Mint','#2bd48a'],['Grape','#9a6bff'],['Rose','#ff5a7a'],['Sky','#4da3ff']];
+const [n,c]=cols[daySeed()%cols.length];
+el.innerHTML=`<div class="big" style="color:${c}">● ${n}</div><p>Wear or use ${n.toLowerCase()} today for luck.</p>`}]];
+function enabledWidgets(){
+try{const w=JSON.parse(store.get('widgets','null'));if(Array.isArray(w))return w}catch{}
+return['quote','countdown','water','worldclock']}
+function renderWidgets(){
+const strip=$('wstrip');if(!strip)return;
+const on=enabledWidgets(),st=wState();
+strip.innerHTML='';strip.hidden=!on.length;
+for(const id of on){
+const w=WIDGETS.find(x=>x[0]===id);if(!w)continue;
+const card=document.createElement('section');card.className='wcard';
+card.innerHTML=`<h4>${w[1]} ${w[2]}</h4><div></div>`;
+strip.append(card);
+try{w[4](card.querySelector('div'),st,()=>wSave(st))}catch{}}}
+function renderWidgetGallery(){
+const box=$('widgetGallery');if(!box)return;
+const on=new Set(enabledWidgets());
+box.innerHTML='';
+for(const [id,icon,name,desc] of WIDGETS){
+const item=document.createElement('div');item.className='gitem';
+item.innerHTML=`<span class="gi">${icon}</span><span>${name}<small>${desc}</small></span>
+<button class="switch${on.has(id)?' on':''}" aria-label="Toggle ${name}"></button>`;
+item.querySelector('.switch').onclick=e=>{
+const cur=new Set(enabledWidgets());
+cur.has(id)?cur.delete(id):cur.add(id);
+store.set('widgets',JSON.stringify([...cur]));
+e.target.classList.toggle('on',cur.has(id));renderWidgets()};
+box.append(item)}}
+$('widgetsBtn').onclick=()=>{renderWidgetGallery();openPanel('widgets')};
+renderWidgets();
+
+
+/* Mega Pack: games */
+const GAMES=[
+['snake','🐍','Snake','Eat, grow, do not crash',box=>{
+box.innerHTML='<p>Use arrow keys or swipe buttons. Score: <b data-s>0</b></p><canvas width="300" height="300"></canvas><div class="trow" style="justify-content:center"><button class="tchip" data-d="up">↑</button></div><div class="trow" style="justify-content:center"><button class="tchip" data-d="left">←</button><button class="tchip" data-d="down">↓</button><button class="tchip" data-d="right">→</button></div><button class="btn primary" data-start>Start</button>';
+const cv=box.querySelector('canvas'),ctx=cv.getContext('2d'),scoreEl=box.querySelector('[data-s]');
+let snake,dir,food,iv=null,score=0;
+const cell=15,N=20;
+const place=()=>{food=[Math.floor(Math.random()*N),Math.floor(Math.random()*N)]};
+const draw=()=>{ctx.fillStyle='#0a1428';ctx.fillRect(0,0,300,300);
+ctx.fillStyle='#ff5a7a';ctx.beginPath();ctx.arc(food[0]*cell+7,food[1]*cell+7,6,0,7);ctx.fill();
+snake.forEach(([x,y],i)=>{ctx.fillStyle=i?'#2bd48a':'#7dffc4';ctx.fillRect(x*cell+1,y*cell+1,cell-2,cell-2)})};
+const step=()=>{const head=[snake[0][0]+dir[0],snake[0][1]+dir[1]];
+if(head[0]<0||head[1]<0||head[0]>=N||head[1]>=N||snake.some(([x,y])=>x===head[0]&&y===head[1])){
+clearInterval(iv);iv=null;toast('Game over! Score '+score);return}
+snake.unshift(head);
+if(head[0]===food[0]&&head[1]===food[1]){score++;scoreEl.textContent=score;place()}else snake.pop();
+draw()};
+const setDir=d=>{const map={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+const nd=map[d];if(nd&&!(dir[0]===-nd[0]&&dir[1]===-nd[1]))dir=nd};
+box.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>setDir(b.dataset.d));
+box.onkeydown=e=>{const m={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
+if(m[e.key]){e.preventDefault();setDir(m[e.key])}};
+box.tabIndex=0;
+box.querySelector('[data-start]').onclick=()=>{snake=[[10,10],[9,10],[8,10]];dir=[1,0];score=0;scoreEl.textContent=0;place();draw();
+clearInterval(iv);iv=setInterval(step,140);box.focus()};
+snake=[[10,10],[9,10],[8,10]];dir=[1,0];place();draw()}],
+['memory','🃏','Memory match','Find the pairs',box=>{
+const emojis=['🚀','🎧','🍕','⚽','🎮','🌟','🦁','🍦'];
+let deck=[...emojis,...emojis].sort(()=>Math.random()-.5),open=[],done=0,moves=0;
+box.innerHTML='<p>Moves: <b data-m>0</b></p><div class="memgrid"></div><button class="btn" data-r>Shuffle again</button>';
+const grid=box.querySelector('.memgrid');
+deck.forEach(e=>{const b=document.createElement('button');b.className='memcard';b.textContent='?';b.dataset.e=e;
+b.onclick=()=>{if(b.classList.contains('done')||open.includes(b)||open.length===2)return;
+b.textContent=e;open.push(b);
+if(open.length===2){moves++;box.querySelector('[data-m]').textContent=moves;
+if(open[0].dataset.e===open[1].dataset.e){open.forEach(x=>x.classList.add('done'));done+=2;open=[];
+if(done===16)toast('You matched them all in '+moves+' moves! 🎉')}
+else setTimeout(()=>{open.forEach(x=>x.textContent='?');open=[]},650)}};
+grid.append(b)});
+box.querySelector('[data-r]').onclick=()=>GAMES[1][4](box)}],
+['ttt','⭕','Tic-tac-toe','Beat the computer',box=>{
+let board=Array(9).fill(''),over=false;
+box.innerHTML='<p data-msg>You are ❌. Tap a square.</p><div class="ttt"></div><button class="btn" data-r>Play again</button>';
+const grid=box.querySelector('.ttt'),msg=box.querySelector('[data-msg]');
+const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const winner=b=>{for(const l of lines)if(b[l[0]]&&b[l[0]]===b[l[1]]&&b[l[1]]===b[l[2]])return b[l[0]];return b.every(x=>x)?'draw':''};
+const draw=()=>{grid.innerHTML='';board.forEach((v,i)=>{const b=document.createElement('button');
+b.textContent=v==='X'?'❌':v==='O'?'⭕':'';b.onclick=()=>move(i);grid.append(b)})};
+const cpu=()=>{const empty=board.map((v,i)=>v?'':i).filter(v=>v!=='');
+const tryWin=p=>{for(const i of empty){const c=[...board];c[i]=p;if(winner(c)===p)return i}return -1};
+let i=tryWin('O');if(i<0)i=tryWin('X');if(i<0)i=empty.includes(4)?4:empty[Math.floor(Math.random()*empty.length)];
+board[i]='O'};
+const move=i=>{if(over||board[i])return;board[i]='X';
+let w=winner(board);
+if(!w){cpu();w=winner(board)}
+draw();
+if(w){over=true;msg.textContent=w==='draw'?'It is a draw!':w==='X'?'You win! 🎉':'Computer wins. Try again!'}};
+box.querySelector('[data-r]').onclick=()=>GAMES[2][4](box);
+draw()}],
+['reaction','⚡','Reaction test','How fast are you?',box=>{
+box.innerHTML='<p>Wait for green, then tap as fast as you can.</p><button class="btn primary" style="width:100%;height:150px;font-size:1.3rem" data-pad>Tap to start</button><p data-best></p>';
+const pad=box.querySelector('[data-pad]');let state='idle',t0=0,timer=null,best=0;
+pad.onclick=()=>{
+if(state==='idle'){state='wait';pad.textContent='Wait for green…';pad.style.background='#8a6d1f';
+timer=setTimeout(()=>{state='go';t0=Date.now();pad.textContent='TAP!';pad.style.background='#1d9e62'},900+Math.random()*2600)}
+else if(state==='wait'){clearTimeout(timer);state='idle';pad.textContent='Too soon! Tap to try again';pad.style.background=''}
+else if(state==='go'){const ms=Date.now()-t0;state='idle';pad.style.background='';
+pad.textContent=ms+' ms — tap to go again';
+if(!best||ms<best){best=ms;box.querySelector('[data-best]').textContent='Best: '+best+' ms'}}}}],
+['typing','⌨️','Typing test','Words per minute',box=>{
+const sentences=['the quick brown fox jumps over the lazy dog','home hub makes my room feel like the future','practice makes progress every single day','music and code are my two favourite things'];
+const target=sentences[Math.floor(Math.random()*sentences.length)];
+box.innerHTML=`<p style="font-size:1.1rem;color:var(--ink)">${target}</p>
+<input type="text" placeholder="Type it here…" style="width:100%;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:12px;font:inherit">
+<p data-r></p>`;
+const input=box.querySelector('input');let t0=0;
+input.oninput=()=>{if(!t0)t0=Date.now();
+if(input.value.trim()===target){const mins=(Date.now()-t0)/60000;
+const wpm=Math.round(target.split(' ').length/mins);
+box.querySelector('[data-r]').textContent='Done! '+wpm+' words per minute 🎉'}};
+input.focus()}],
+['maths','✖️','Multiplication','Beat your score',box=>{
+let a,b,score=0,left=10;
+box.innerHTML='<p data-q></p><div class="trow" style="justify-content:center" data-opts></div><p data-s></p>';
+const q=box.querySelector('[data-q]'),opts=box.querySelector('[data-opts]'),sEl=box.querySelector('[data-s]');
+const next=()=>{if(left<=0){q.textContent='Finished!';opts.innerHTML='';
+sEl.textContent='Score: '+score+' / 10 '+(score===10?'🏆 Perfect!':'');return}
+a=2+Math.floor(Math.random()*11);b=2+Math.floor(Math.random()*11);
+q.innerHTML=`<span style="font-size:1.8rem;font-weight:800">${a} × ${b} = ?</span>`;
+const ans=a*b,choices=new Set([ans]);
+while(choices.size<4)choices.add(ans+(Math.floor(Math.random()*21)-10)||ans+3);
+opts.innerHTML='';
+[...choices].sort(()=>Math.random()-.5).forEach(c=>{const btn=document.createElement('button');
+btn.className='tchip';btn.textContent=c;
+btn.onclick=()=>{left--;if(c===ans)score++;sEl.textContent='Score: '+score;next()};
+opts.append(btn)})};
+next()}],
+['capitals','🌐','Capital cities','Geography quiz',box=>{
+const QA=[['India','New Delhi'],['Singapore','Singapore'],['Japan','Tokyo'],['France','Paris'],['Australia','Canberra'],['Canada','Ottawa'],['Brazil','Brasília'],['Egypt','Cairo'],['Germany','Berlin'],['Italy','Rome'],['Spain','Madrid'],['Thailand','Bangkok']];
+let idx=0,score=0;const order=[...QA].sort(()=>Math.random()-.5).slice(0,8);
+box.innerHTML='<p data-q></p><div class="trow" style="justify-content:center" data-opts></div><p data-s></p>';
+const q=box.querySelector('[data-q]'),opts=box.querySelector('[data-opts]'),sEl=box.querySelector('[data-s]');
+const next=()=>{if(idx>=order.length){q.textContent='Finished!';opts.innerHTML='';
+sEl.textContent='Score: '+score+' / '+order.length;return}
+const [country,cap]=order[idx];
+q.innerHTML=`<span style="font-size:1.4rem;font-weight:800">Capital of ${country}?</span>`;
+const choices=new Set([cap]);
+while(choices.size<4)choices.add(QA[Math.floor(Math.random()*QA.length)][1]);
+opts.innerHTML='';
+[...choices].sort(()=>Math.random()-.5).forEach(c=>{const btn=document.createElement('button');
+btn.className='tchip';btn.textContent=c;
+btn.onclick=()=>{if(c===cap)score++;idx++;sEl.textContent='Score: '+score;next()};
+opts.append(btn)})};
+next()}],
+['rps','✂️','Rock paper scissors','Best of luck',box=>{
+let you=0,cpu=0;
+box.innerHTML='<p data-msg>Pick your throw.</p><div style="font-size:2.6rem;display:flex;gap:14px;justify-content:center">'+
+['🪨','📄','✂️'].map((e,i)=>`<button style="background:none;border:0;font-size:2.6rem;cursor:pointer" data-i="${i}">${e}</button>`).join('')+
+'</div><p data-score>You 0 · Computer 0</p>';
+const names=['Rock','Paper','Scissors'];
+box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{
+const mine=+b.dataset.i,theirs=Math.floor(Math.random()*3);
+let msg;
+if(mine===theirs)msg='Draw! Both threw '+names[mine]+'.';
+else if((mine-theirs+3)%3===1){you++;msg=names[mine]+' beats '+names[theirs]+'. You win! 🎉'}
+else{cpu++;msg=names[theirs]+' beats '+names[mine]+'. Computer wins.'}
+box.querySelector('[data-msg]').textContent=msg;
+box.querySelector('[data-score]').textContent='You '+you+' · Computer '+cpu})}] ,
+['draw','🎨','Drawing pad','Doodle away',box=>{
+box.innerHTML='<canvas width="460" height="320" style="touch-action:none"></canvas>'+
+'<div class="trow" style="justify-content:center">'+['#ffffff','#35d0ff','#ff5a7a','#ffc42e','#2bd48a','#9a6bff'].map(c=>`<button class="accentdot" data-c="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('')+
+'<button class="tchip" data-clear>Clear</button></div>';
+const cv=box.querySelector('canvas'),ctx=cv.getContext('2d');
+ctx.fillStyle='#101828';ctx.fillRect(0,0,460,320);
+let drawing=false,color='#ffffff';
+const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*460/r.width,(e.clientY-r.top)*320/r.height]};
+cv.onpointerdown=e=>{drawing=true;const[x,y]=pos(e);ctx.beginPath();ctx.moveTo(x,y)};
+cv.onpointermove=e=>{if(!drawing)return;const[x,y]=pos(e);
+ctx.strokeStyle=color;ctx.lineWidth=4;ctx.lineCap='round';ctx.lineTo(x,y);ctx.stroke()};
+cv.onpointerup=cv.onpointerleave=()=>drawing=false;
+box.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>color=b.dataset.c);
+box.querySelector('[data-clear]').onclick=()=>{ctx.fillStyle='#101828';ctx.fillRect(0,0,460,320)}}],
+['piano','🎹','Mini piano','One octave of fun',box=>{
+const notes=[['C',261.63],['D',293.66],['E',329.63],['F',349.23],['G',392],['A',440],['B',493.88],['C2',523.25]];
+box.innerHTML='<div style="display:flex;gap:4px;justify-content:center">'+
+notes.map(([n],i)=>`<button data-i="${i}" style="flex:1;max-width:56px;height:170px;border-radius:0 0 12px 12px;border:1px solid #999;background:#fff;color:#222;font-weight:800;cursor:pointer">${n}</button>`).join('')+'</div><p>Tap the keys. Full course is in PianoDOCO!</p>';
+let ctx=null;
+box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{
+ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume();
+const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;
+o.type='triangle';o.frequency.value=notes[+b.dataset.i][1];
+g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.0001,t+1.1);
+o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+1.15)})}]];
+function renderGames(){
+const list=$('gamesList');list.innerHTML='';
+for(const [id,icon,name,desc,fn] of GAMES){
+const b=document.createElement('button');b.className='gitem';
+b.innerHTML=`<span class="gi">${icon}</span><span>${name}<small>${desc}</small></span>`;
+b.onclick=()=>{$('gamesHome').hidden=true;$('gameView').hidden=false;fn($('gameBox'))};
+list.append(b)}}
+$('gamesBtn').onclick=()=>{$('gamesHome').hidden=false;$('gameView').hidden=true;renderGames();openPanel('games')};
+$('gameBack').onclick=()=>{$('gamesHome').hidden=false;$('gameView').hidden=true;$('gameBox').innerHTML=''};
+
+/* Mega Pack: tools */
+const TOOLS=[
+['units','📏','Unit converter','km, kg, °C and more',box=>{
+const conv={'km → miles':v=>v*.621371,'miles → km':v=>v*1.60934,'kg → lb':v=>v*2.20462,'lb → kg':v=>v*.453592,'cm → inches':v=>v/2.54,'inches → cm':v=>v*2.54,'°C → °F':v=>v*9/5+32,'°F → °C':v=>(v-32)*5/9,'litres → gallons':v=>v*.264172,'hours → minutes':v=>v*60};
+box.innerHTML=`<label class="field">Convert<select id="uKind">${Object.keys(conv).map(k=>`<option>${k}</option>`).join('')}</select></label>
+<label class="field">Value<input type="number" id="uVal" value="10"></label><div class="toolout" id="uOut"></div>`;
+const run=()=>{const k=box.querySelector('#uKind').value,v=+box.querySelector('#uVal').value||0;
+box.querySelector('#uOut').textContent=v+' → '+Math.round(conv[k](v)*1000)/1000};
+box.querySelectorAll('select,input').forEach(i=>i.oninput=run);run()}],
+['currency','💱','Currency','Live exchange rates',box=>{
+const cur=['INR','SGD','USD','EUR','GBP','AED','JPY','AUD'];
+box.innerHTML=`<div style="display:flex;gap:8px"><label class="field" style="flex:1">From<select id="cFrom">${cur.map(c=>`<option${c==='SGD'?' selected':''}>${c}</option>`).join('')}</select></label>
+<label class="field" style="flex:1">To<select id="cTo">${cur.map(c=>`<option${c==='INR'?' selected':''}>${c}</option>`).join('')}</select></label></div>
+<label class="field">Amount<input type="number" id="cAmt" value="100"></label>
+<button class="btn primary" id="cGo">Convert</button><div class="toolout" id="cOut"></div><p>Live rates from Frankfurter.</p>`;
+box.querySelector('#cGo').onclick=async()=>{
+const f=box.querySelector('#cFrom').value,t=box.querySelector('#cTo').value,a=+box.querySelector('#cAmt').value||0;
+box.querySelector('#cOut').textContent='Converting…';
+try{const d=await(await fetch(`https://api.frankfurter.app/latest?amount=${a}&from=${f}&to=${t}`)).json();
+box.querySelector('#cOut').textContent=a+' '+f+' = '+d.rates[t].toLocaleString(undefined,{maximumFractionDigits:2})+' '+t}
+catch{box.querySelector('#cOut').textContent='Rates unavailable right now.'}}}] ,
+['bmi','⚖️','BMI calculator','Body mass index',box=>{
+box.innerHTML='<label class="field">Height (cm)<input type="number" id="bH" value="150"></label><label class="field">Weight (kg)<input type="number" id="bW" value="45"></label><div class="toolout" id="bOut"></div>';
+const run=()=>{const h=+box.querySelector('#bH').value/100,w=+box.querySelector('#bW').value;
+if(!h||!w)return;const bmi=w/(h*h);
+box.querySelector('#bOut').textContent='BMI '+bmi.toFixed(1)+' — '+(bmi<18.5?'underweight':bmi<25?'healthy range':bmi<30?'overweight':'obese')};
+box.querySelectorAll('input').forEach(i=>i.oninput=run);run()}],
+['agecalc','🎂','Age calculator','Exact age',box=>{
+box.innerHTML='<label class="field">Date of birth<input type="date" id="aDob"></label><div class="toolout" id="aOut"></div>';
+box.querySelector('#aDob').onchange=e=>{
+const dob=new Date(e.target.value),now=new Date();
+let y=now.getFullYear()-dob.getFullYear(),m=now.getMonth()-dob.getMonth(),d=now.getDate()-dob.getDate();
+if(d<0){m--;d+=new Date(now.getFullYear(),now.getMonth(),0).getDate()}
+if(m<0){y--;m+=12}
+box.querySelector('#aOut').textContent=y+' years, '+m+' months, '+d+' days'}}],
+['percent','％','Percentage','% of a number',box=>{
+box.innerHTML='<label class="field">Percent<input type="number" id="pP" value="15"></label><label class="field">Of<input type="number" id="pN" value="200"></label><div class="toolout" id="pOut"></div>';
+const run=()=>{const p=+box.querySelector('#pP').value||0,n=+box.querySelector('#pN').value||0;
+box.querySelector('#pOut').textContent=p+'% of '+n+' = '+(p*n/100)};
+box.querySelectorAll('input').forEach(i=>i.oninput=run);run()}],
+['tip','🧾','Tip calculator','Split the bill',box=>{
+box.innerHTML='<label class="field">Bill amount<input type="number" id="tBill" value="500"></label><label class="field">Tip %<input type="number" id="tPct" value="10"></label><label class="field">People<input type="number" id="tPpl" value="4"></label><div class="toolout" id="tOut"></div>';
+const run=()=>{const bill=+box.querySelector('#tBill').value||0,pct=+box.querySelector('#tPct').value||0,ppl=Math.max(1,+box.querySelector('#tPpl').value||1);
+const total=bill*(1+pct/100);
+box.querySelector('#tOut').textContent='Total '+total.toFixed(2)+' · each '+(total/ppl).toFixed(2)};
+box.querySelectorAll('input').forEach(i=>i.oninput=run);run()}],
+['password','🔑','Password maker','Strong passwords',box=>{
+box.innerHTML='<label class="field">Length<input type="number" id="pwLen" value="14" min="6" max="40"></label><button class="btn primary" id="pwGo">Generate</button><div class="toolout" id="pwOut"></div><button class="btn" id="pwCopy">Copy</button>';
+const gen=()=>{const chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%&*';
+const len=Math.min(40,Math.max(6,+box.querySelector('#pwLen').value||14));
+let out='';const buf=new Uint32Array(len);crypto.getRandomValues(buf);
+for(let i=0;i<len;i++)out+=chars[buf[i]%chars.length];
+box.querySelector('#pwOut').textContent=out};
+box.querySelector('#pwGo').onclick=gen;
+box.querySelector('#pwCopy').onclick=()=>navigator.clipboard?.writeText(box.querySelector('#pwOut').textContent).then(()=>toast('Password copied'));
+gen()}],
+['qrgen','🔳','QR maker','Turn text into a QR',box=>{
+box.innerHTML='<label class="field">Text or link<input type="text" id="qrText" value="https://saisajiv.github.io/HomeHub/"></label><div id="qrBox" style="margin:12px auto"></div>';
+const draw=()=>{try{const qr=qrcode(0,'M');qr.addData(box.querySelector('#qrText').value||' ');qr.make();
+box.querySelector('#qrBox').innerHTML=qr.createSvgTag({cellSize:6,margin:0,scalable:true})}catch{}};
+box.querySelector('#qrText').oninput=draw;draw()}],
+['palette','🎨','Colour palette','Design colours',box=>{
+box.innerHTML='<div id="palRow" style="display:flex;gap:8px"></div><button class="btn primary" id="palGo" style="margin-top:12px">New palette</button><p>Tap a colour to copy its code.</p>';
+const gen=()=>{const base=Math.floor(Math.random()*360);
+box.querySelector('#palRow').innerHTML=[0,40,90,160,220].map(off=>{
+const hex='#'+[0,1,2].map(i=>{const c=Math.round(127+127*Math.sin((base+off)*Math.PI/180+i*2.1));return c.toString(16).padStart(2,'0')}).join('');
+return `<button data-hex="${hex}" style="flex:1;height:110px;border:0;border-radius:16px;background:${hex};color:#fff;font-weight:800;cursor:pointer;text-shadow:0 1px 4px #000">${hex}</button>`}).join('');
+box.querySelectorAll('[data-hex]').forEach(b=>b.onclick=()=>navigator.clipboard?.writeText(b.dataset.hex).then(()=>toast('Copied '+b.dataset.hex)))};
+box.querySelector('#palGo').onclick=gen;gen()}],
+['metronome','🎵','Metronome','Keep the beat',box=>{
+box.innerHTML='<div class="toolout" id="mBpm">90 BPM</div><input type="range" id="mRange" min="40" max="200" value="90" style="width:100%;accent-color:var(--accent)"><div class="lrow"><button class="btn primary" id="mToggle">Start</button></div>';
+let ctx=null,iv=null,on=false;
+box.querySelector('#mRange').oninput=e=>{box.querySelector('#mBpm').textContent=e.target.value+' BPM';
+if(on){clearInterval(iv);iv=setInterval(tick,60000/+e.target.value)}};
+const tick=()=>{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume();
+const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;
+o.frequency.value=1000;g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.0001,t+.07);
+o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.08)};
+box.querySelector('#mToggle').onclick=e=>{on=!on;e.target.textContent=on?'Stop':'Start';
+if(on){tick();iv=setInterval(tick,60000/+box.querySelector('#mRange').value)}else clearInterval(iv)}}],
+['morse','📡','Morse code','Translate and beep',box=>{
+const M={a:'.-',b:'-...',c:'-.-.',d:'-..',e:'.',f:'..-.',g:'--.',h:'....',i:'..',j:'.---',k:'-.-',l:'.-..',m:'--',n:'-.',o:'---',p:'.--.',q:'--.-',r:'.-.',s:'...',t:'-',u:'..-',v:'...-',w:'.--',x:'-..-',y:'-.--',z:'--..','1':'.----','2':'..---','3':'...--','4':'....-','5':'.....','6':'-....','7':'--...','8':'---..','9':'----.','0':'-----'};
+box.innerHTML='<label class="field">Message<input type="text" id="moText" value="SOS"></label><div class="toolout" id="moOut"></div><button class="btn primary" id="moPlay">Play beeps</button>';
+const conv=()=>box.querySelector('#moText').value.toLowerCase().split('').map(c=>c===' '?'/':M[c]||'').join(' ');
+const run=()=>box.querySelector('#moOut').textContent=conv();
+box.querySelector('#moText').oninput=run;run();
+box.querySelector('#moPlay').onclick=()=>{
+const ctx=new (window.AudioContext||window.webkitAudioContext)();let t=ctx.currentTime+.1;
+for(const ch of conv()){if(ch==='.'){beep(ctx,t,.09);t+=.18}
+else if(ch==='-'){beep(ctx,t,.27);t+=.36}
+else if(ch==='/')t+=.4;else t+=.12}
+function beep(ctx,t,dur){const o=ctx.createOscillator(),g=ctx.createGain();
+o.frequency.value=700;g.gain.value=.25;o.connect(g);g.connect(ctx.destination);
+o.start(t);o.stop(t+dur)}}}] ,
+['roman','🏛️','Roman numerals','Number converter',box=>{
+box.innerHTML='<label class="field">Number (1–3999)<input type="number" id="rNum" value="2026"></label><div class="toolout" id="rOut"></div>';
+const table=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];
+const run=()=>{let n=Math.min(3999,Math.max(1,+box.querySelector('#rNum').value||1)),out='';
+for(const [v,r] of table)while(n>=v){out+=r;n-=v}
+box.querySelector('#rOut').textContent=out};
+box.querySelector('#rNum').oninput=run;run()}],
+['binary','💻','Binary','Decimal ↔ binary',box=>{
+box.innerHTML='<label class="field">Decimal<input type="number" id="binDec" value="42"></label><div class="toolout" id="binOut"></div><label class="field">Binary<input type="text" id="binBin" value="101010"></label><div class="toolout" id="decOut"></div>';
+const run=()=>{const d=+box.querySelector('#binDec').value||0;
+box.querySelector('#binOut').textContent=d+' = '+d.toString(2)+'₂';
+const b=box.querySelector('#binBin').value.trim();
+box.querySelector('#decOut').textContent=/^[01]+$/.test(b)?b+'₂ = '+parseInt(b,2):'Type only 0s and 1s'};
+box.querySelectorAll('input').forEach(i=>i.oninput=run);run()}],
+['textcount','✍️','Text counter','Words and characters',box=>{
+box.innerHTML='<label class="field">Your text<textarea id="tcText" rows="5" style="width:100%;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:10px;font:inherit"></textarea></label><div class="toolout" id="tcOut">0 words · 0 characters</div>';
+box.querySelector('#tcText').oninput=e=>{const t=e.target.value;
+const words=t.trim()?t.trim().split(/\s+/).length:0;
+box.querySelector('#tcOut').textContent=words+' words · '+t.length+' characters · '+t.split(/[.!?]+/).filter(x=>x.trim()).length+' sentences'}}],
+['emoji','😀','Emoji picker','Tap to copy',box=>{
+const emojis=['😄','😂','🥰','😎','🤔','😴','🤯','🥳','😭','🔥','⭐','❤️','👍','👏','🙏','💪','🎉','🚀','🍕','⚽','🎮','🎧','🐶','🐱','🦁','🌈','☀️','🌙','💧','🍦','🎂','🏆'];
+box.innerHTML='<div style="display:grid;grid-template-columns:repeat(8,1fr);gap:6px">'+
+emojis.map(e=>`<button style="background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:12px;font-size:1.5rem;padding:8px 0;cursor:pointer" data-e="${e}">${e}</button>`).join('')+
+'</div><p>Tap an emoji to copy it.</p>';
+box.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>navigator.clipboard?.writeText(b.dataset.e).then(()=>toast('Copied '+b.dataset.e)))}],
+['emi','🏦','EMI calculator','Loan payments',box=>{
+box.innerHTML='<label class="field">Loan amount<input type="number" id="eAmt" value="100000"></label><label class="field">Interest % per year<input type="number" id="eRate" value="9"></label><label class="field">Years<input type="number" id="eYears" value="5"></label><div class="toolout" id="eOut"></div>';
+const run=()=>{const P=+box.querySelector('#eAmt').value||0,r=(+box.querySelector('#eRate').value||0)/1200,n=(+box.querySelector('#eYears').value||0)*12;
+if(!P||!n)return;const emi=r?P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1):P/n;
+box.querySelector('#eOut').textContent='Monthly EMI: '+Math.round(emi).toLocaleString()+' · total interest '+Math.round(emi*n-P).toLocaleString()};
+box.querySelectorAll('input').forEach(i=>i.oninput=run);run()}]];
+function renderTools(){
+const list=$('toolsList');list.innerHTML='';
+for(const [id,icon,name,desc,fn] of TOOLS){
+const b=document.createElement('button');b.className='gitem';
+b.innerHTML=`<span class="gi">${icon}</span><span>${name}<small>${desc}</small></span>`;
+b.onclick=()=>{$('toolsHome').hidden=true;$('toolView').hidden=false;fn($('toolBox'))};
+list.append(b)}}
+$('toolsBtn').onclick=()=>{$('toolsHome').hidden=false;$('toolView').hidden=true;renderTools();openPanel('tools')};
+$('toolBack').onclick=()=>{$('toolsHome').hidden=false;$('toolView').hidden=true;$('toolBox').innerHTML=''};
+
+/* Mega Pack: appearance + feature counter */
+const THEMES=[['ocean','Ocean'],['sunset','Sunset'],['forest','Forest'],['grape','Grape'],['rose','Rose'],['gold','Gold'],['ice','Ice'],['mono','Mono']];
+const ACCENTS=['#35d0ff','#ff5a7a','#ff8a1f','#2bd48a','#9a6bff','#ffc42e','#38d9c0','#4da3ff','#ff7ab6','#ffffff'];
+const FONTS=[['figtree','Figtree'],['poppins','Poppins'],['grotesk','Grotesk'],['playfair','Playfair'],['mono','Mono'],['baloo','Baloo']];
+const CLOCKS=[['classic','Classic'],['bold','Bold'],['outline','Outline'],['mono','Mono'],['round','Round']];
+function applyAppearance(){
+document.body.dataset.theme=store.get('theme','ocean');
+document.body.dataset.font=store.get('font','figtree');
+document.body.dataset.clock=store.get('clockStyle','classic');
+const acc=store.get('accent','');
+if(acc)document.documentElement.style.setProperty('--accent',acc);
+else document.documentElement.style.removeProperty('--accent');
+renderAppearanceRows()}
+function chipRow(el,items,key,def){
+if(!el)return;const cur=store.get(key,def);el.innerHTML='';
+for(const [id,label] of items){
+const b=document.createElement('button');b.className='tchip'+(id===cur?' on':'');b.textContent=label;
+b.onclick=()=>{store.set(key,id);applyAppearance()};
+el.append(b)}}
+function renderAppearanceRows(){
+chipRow($('themeRow'),THEMES,'theme','ocean');
+chipRow($('fontRow'),FONTS,'font','figtree');
+chipRow($('clockRow'),CLOCKS,'clockStyle','classic');
+const row=$('accentRow');if(!row)return;
+const cur=store.get('accent','');row.innerHTML='';
+for(const c of ACCENTS){
+const b=document.createElement('button');b.className='accentdot'+(c===cur?' on':'');
+b.style.background=c;b.setAttribute('aria-label','Accent '+c);
+b.onclick=()=>{store.set('accent',c);applyAppearance()};
+row.append(b)}
+const auto=document.createElement('button');auto.className='tchip'+(!cur?' on':'');auto.textContent='Theme colour';
+auto.onclick=()=>{store.set('accent','');applyAppearance()};
+row.append(auto)}
+function renderFeatureCount(){
+const el=$('featureCount');if(!el)return;
+let dockApps=0;try{dockApps=STORE.length}catch{}
+const rows=[
+['Dock Store apps',dockApps],
+['Radio starter stations',FEATURED.length],
+['Widgets',WIDGETS.length],
+['Games',GAMES.length],
+['Tools',TOOLS.length],
+['Themes + fonts + clock styles + accents',THEMES.length+FONTS.length+CLOCKS.length+ACCENTS.length],
+['Core features (radio search, profiles, guest, companion login, QR welcome, photo frame, voice control, ambient sounds, hourly weather, icon styles, movable apps, timer, calculator, notes, night clock, wallpapers)',16]];
+const total=rows.reduce((s,r)=>s+r[1],0);
+el.innerHTML=`<p style="font-size:1.15rem;color:var(--ink)"><b>${total}+ features</b> in your Home Hub, plus thousands of radio stations.</p>`+
+rows.map(([n,c])=>`<p style="display:flex;justify-content:space-between;margin:4px 0"><span>${n}</span><b>${c}</b></p>`).join('')}
+applyAppearance();renderFeatureCount();
 
 const HINTS=['Tap play on the radio bar for live music','Tap the mic and say: play radio','Each profile keeps its own apps and wallpaper','Add photos in Settings for the photo frame','Try the Sounds button for rain and ocean','Open the Dock Store to add more apps','Press and hold an app to move or customise it','Change the wallpaper in Settings','Add your name in Settings for a personal greeting','Set a 25 minute timer for a focus session','Find the night clock and full screen in Settings'];
 let hi=0;const nextHint=()=>{if(!editing)$('hint').textContent=HINTS[hi++%HINTS.length]};nextHint();setInterval(nextHint,8000);
