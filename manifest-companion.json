@@ -1,0 +1,14 @@
+{
+  "name": "Home Hub Companion",
+  "short_name": "Companion",
+  "description": "Log in to Home Hub with your profile.",
+  "start_url": "/HomeHub/companion.html",
+  "scope": "/HomeHub/",
+  "display": "standalone",
+  "background_color": "#0a0f1c",
+  "theme_color": "#0a0f1c",
+  "icons": [
+    { "src": "icon-companion-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-companion-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

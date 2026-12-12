@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home Hub Companion</title>
+<meta name="theme-color" content="#0a0f1c">
+<link rel="manifest" href="manifest-companion.json">
+<link rel="apple-touch-icon" href="apple-touch-icon-companion.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Companion">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Home Hub Companion">
+<meta property="og:description" content="Log in to Home Hub with your profile. Create your profile here, then tap to log in on the big screen.">
+<meta property="og:url" content="https://saisajiv.github.io/HomeHub/companion.html">
+<meta property="og:image" content="https://saisajiv.github.io/HomeHub/logo-companion.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700&display=swap">
+<style>
+:root{--ink:#fff;--dim:rgba(255,255,255,.74);--glass:rgba(12,18,32,.46);--line:rgba(255,255,255,.14);--accent:#35d0ff;--panel:#131b2c;--bg:#0a0f1c;--font:'Figtree',system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(120% 90% at 20% 0%,#16305c 0%,var(--bg) 55%);color:var(--ink);font-family:var(--font);min-height:100vh}
+main{max-width:560px;margin:0 auto;padding:28px 18px 48px}
+h1{font-size:1.9rem;margin:6px 0 4px}
+.sub{color:var(--dim);line-height:1.5;margin:0 0 20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:20px;margin-bottom:16px}
+.card h2{margin:0 0 6px;font-size:1.2rem}
+.card p{color:var(--dim);line-height:1.5}
+.btn{display:inline-block;background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--ink);border-radius:99px;padding:11px 20px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+.btn.primary{background:var(--accent);color:#05202b;border-color:transparent}
+.field{display:block;margin:12px 0;color:var(--dim);font-size:.9rem}
+.field input{display:block;width:100%;margin-top:6px;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--ink);font:inherit}
+.ptiles{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin:16px 0 6px}
+.ptile{background:none;border:0;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:8px;width:104px;font-weight:600;font:inherit;cursor:pointer}
+.avatar{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:2.6rem;border:3px solid transparent;transition:transform .15s,border-color .15s}
+.ptile:hover .avatar{transform:scale(1.06);border-color:var(--accent)}
+.avatar.add{background:rgba(255,255,255,.08);border:2px dashed var(--line);color:var(--dim);font-size:2.2rem}
+.swatches{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.swatch{width:44px;height:44px;border-radius:50%;border:3px solid transparent;padding:0;cursor:pointer}
+.swatch.on{border-color:#fff}
+.emojis{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.emojibtn{width:48px;height:48px;border-radius:14px;border:2px solid var(--line);background:rgba(255,255,255,.06);font-size:1.5rem;cursor:pointer}
+.emojibtn.on{border-color:var(--accent);background:rgba(53,208,255,.15)}
+.code{font-size:1.5rem;font-weight:800;letter-spacing:.06em;background:rgba(53,208,255,.12);border:1px dashed var(--accent);border-radius:16px;padding:16px;text-align:center;word-break:break-all;margin:14px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.plist{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.prow{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:16px;padding:8px 12px}
+.prow .avatar{width:44px;height:44px;font-size:1.4rem}
+.prow .pname{flex:1;font-weight:700}
+.prow .btn{padding:8px 14px}
+.badge{display:inline-block;background:rgba(53,208,255,.16);color:#bdefff;border:1px solid rgba(53,208,255,.4);border-radius:99px;padding:4px 12px;font-size:.8rem;font-weight:700}
+</style></head>
+<body>
+<main>
+  <span class="badge">HOME HUB COMPANION</span>
+  <h1 id="title">Your profiles</h1>
+  <p class="sub" id="subtitle">Create your profile here, then use it to log in to Home Hub on the big screen.</p>
+  <div id="app"></div>
+  <div class="card">
+    <h2>How login works</h2>
+    <p>1. On Home Hub, the welcome screen shows a QR code.<br>
+    2. Scan it with your phone camera — it opens this Companion app.<br>
+    3. Tap your profile. On the same device you are logged in instantly; from your phone, type the short login code on Home Hub.</p>
+    <p>Profiles set your greeting on Home Hub. There are no passwords — anyone holding the device can tap a profile, so this is for personalising, not for locking secrets away.</p>
+    <div class="row"><a class="btn" href="./">Open Home Hub</a></div>
+    <p style="font-size:.85rem">Tip: add this page to your home screen (Safari: Share → Add to Home Screen) and it becomes its own app.</p>
+  </div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{return localStorage.getItem('hub.'+k)??d}catch{return d}},set(k,v){try{localStorage.setItem('hub.'+k,v)}catch{}}};
+const P_COLORS=[['#35d0ff','#2456c9'],['#ff5a7a','#c9184a'],['#ffb347','#f76707'],['#2bd48a','#0b8a5f'],['#b388ff','#6a3df0'],['#ffd43b','#e8590c'],['#38d9c0','#0b7285'],['#ffa8c5','#d6336c']];
+const P_EMOJI=['🦁','🐯','🐼','🦊','🐸','🐵','🚀','⚽','🎮','🎧','🌟','🍕'];
+let profiles=[];try{profiles=JSON.parse(store.get('profiles','[]'))}catch{profiles=[]}
+const pair=(location.hash.match(/pair=([A-Za-z0-9]+)/)||[])[1]||'';
+function saveProfiles(){store.set('profiles',JSON.stringify(profiles))}
+function avatarHtml(p){return `<span class="avatar" style="background:linear-gradient(145deg,${P_COLORS[p.color][0]},${P_COLORS[p.color][1]})">${P_EMOJI[p.emoji]}</span>`}
+function loginCode(p){return 'HH1.'+btoa(unescape(encodeURIComponent(p.name+'|'+p.color+'|'+p.emoji))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function upsertProfile(name,color,emoji){
+let p=profiles.find(x=>x.name.toLowerCase()===name.toLowerCase());
+if(p){p.color=color;p.emoji=emoji}else{p={id:'p'+Date.now().toString(36),name,color,emoji};profiles.push(p)}
+saveProfiles();return p}
+function showCode(p){
+store.set('pendingLogin',JSON.stringify({name:p.name,color:p.color,emoji:p.emoji}));
+$('app').innerHTML=`<div class="card" style="text-align:center">
+<h2>Logging in as ${p.name}</h2>
+<div class="ptiles"><span class="ptile">${avatarHtml(p)}<span>${p.name}</span></span></div>
+<p>If Home Hub is open on this device, you are already logged in — switch back to it.<br>
+On another screen, type this code on the Home Hub welcome screen:</p>
+<div class="code" id="theCode">${loginCode(p)}</div>
+<div class="row"><button class="btn primary" id="copyCode">Copy code</button><a class="btn" href="./">Open Home Hub</a></div>
+<p id="copyMsg" role="status"></p>
+<div class="row"><button class="btn" id="backBtn">Back to profiles</button></div>
+</div>`;
+$('copyCode').onclick=async()=>{try{await navigator.clipboard.writeText(loginCode(p));$('copyMsg').textContent='Copied.'}catch{$('copyMsg').textContent='Long-press the code to copy it.'}};
+$('backBtn').onclick=renderHome}
+function showAdd(){
+let color=0,emoji=0;
+$('app').innerHTML=`<div class="card">
+<h2>Add a profile</h2><p>Pick a name, a colour and a buddy.</p>
+<label class="field">Name<input id="pName" placeholder="Your name" maxlength="24"></label>
+<div class="swatches">${P_COLORS.map((c,i)=>`<button class="swatch${i===0?' on':''}" data-color="${i}" style="background:linear-gradient(145deg,${c[0]},${c[1]})" aria-label="Colour ${i+1}"></button>`).join('')}</div>
+<div class="emojis">${P_EMOJI.map((e,i)=>`<button class="emojibtn${i===0?' on':''}" data-emoji="${i}">${e}</button>`).join('')}</div>
+<p id="pMsg" role="status"></p>
+<div class="row"><button class="btn primary" id="pCreate">Create profile</button><button class="btn" id="pBack">Back</button></div>
+</div>`;
+document.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>{color=+b.dataset.color;document.querySelectorAll('[data-color]').forEach(x=>x.classList.toggle('on',x===b))});
+document.querySelectorAll('[data-emoji]').forEach(b=>b.onclick=()=>{emoji=+b.dataset.emoji;document.querySelectorAll('[data-emoji]').forEach(x=>x.classList.toggle('on',x===b))});
+$('pCreate').onclick=()=>{
+const name=$('pName').value.trim();
+if(!name){$('pMsg').textContent='Type a name first.';return}
+const p=upsertProfile(name,color,emoji);
+if(pair)showCode(p);else renderHome()};
+$('pBack').onclick=renderHome}
+function renderHome(){
+if(pair){$('title').textContent='Log in to Home Hub';$('subtitle').textContent='Tap your profile to log in on the big screen.'}
+$('app').innerHTML=`<div class="card">
+<h2>${pair?'Who is logging in?':'Profiles on this device'}</h2>
+${profiles.length?`<div class="ptiles">${profiles.map(p=>`<button class="ptile" data-pid="${p.id}">${avatarHtml(p)}<span>${p.name}</span></button>`).join('')}
+<button class="ptile" id="addTile"><span class="avatar add">+</span><span>Add profile</span></button></div>`
+:'<p>No profiles yet. Create your first one.</p><div class="row"><button class="btn primary" id="addTile">Create a profile</button></div>'}
+${profiles.length&&!pair?'<div class="plist">'+profiles.map(p=>`<div class="prow">${avatarHtml(p)}<span class="pname">${p.name}</span><button class="btn" data-code="${p.id}">Login code</button><button class="btn" data-del="${p.id}">Delete</button></div>`).join('')+'</div><p>Tap a profile for its login code, or scan the QR code on Home Hub.</p>':''}
+</div>`;
+document.querySelectorAll('[data-pid]').forEach(b=>b.onclick=()=>showCode(profiles.find(x=>x.id===b.dataset.pid)));
+document.querySelectorAll('[data-code]').forEach(b=>b.onclick=()=>showCode(profiles.find(x=>x.id===b.dataset.code)));
+document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+const p=profiles.find(x=>x.id===b.dataset.del);
+if(p&&confirm('Delete the profile "'+p.name+'"?')){profiles=profiles.filter(x=>x.id!==p.id);saveProfiles();renderHome()}});
+const add=$('addTile');if(add)add.onclick=showAdd}
+renderHome();
+</script>
+</body></html>

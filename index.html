@@ -4,6 +4,7 @@
 <meta name="claude:search" content="A smart-display style home screen with a live clock, weather, a square grid of labelled app shortcuts, wallpaper choices, a timer, calculator and notes. Resembles an Echo Show or Alexa home screen.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <style>
 /* Layout: full-bleed wallpaper; ambient column (clock, weather, timer) beside a square 4x4 launcher */
 :root{--ink:#fff;--dim:rgba(255,255,255,.74);--glass:rgba(12,18,32,.46);--line:rgba(255,255,255,.14);--accent:#35d0ff;--panel:#131b2c;--bg:#0a0f1c;--font:'Figtree',system-ui,sans-serif;color-scheme:dark}
@@ -188,6 +189,32 @@ body[data-icons="clear"] .letterbox{background:rgba(255,255,255,.10)!important;b
 .strow .favbtn.fav-on{color:#ff5a7a;border-color:rgba(255,90,122,.5)}
 #stCount{margin:0 2px 8px;color:var(--dim);font-size:.85rem}
 @media (max-width:860px){.rnow{min-width:0}#rVol{width:84px}}
+/* Login & profiles */
+#loginScreen{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:rgba(6,10,20,.55);backdrop-filter:blur(10px);overflow:auto}
+#loginCard{width:min(560px,100%);background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:28px;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.5)}
+#loginCard h2{margin:0 0 6px;font-size:1.7rem}
+#loginCard p{color:var(--dim);line-height:1.5}
+#qrBox{width:220px;height:220px;margin:16px auto;background:#fff;border-radius:18px;padding:12px;display:grid;place-items:center}
+#qrBox svg,#qrBox img{width:100%;height:100%}
+#qrBox .qrFallback{color:#111;font-size:.8rem;word-break:break-all}
+.ptiles{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin:20px 0 8px}
+.ptile{background:none;border:0;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:8px;width:104px;font-weight:600}
+.avatar{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:2.6rem;border:3px solid transparent;transition:transform .15s,border-color .15s}
+.ptile:hover .avatar,.ptile:focus-visible .avatar{transform:scale(1.06);border-color:var(--accent)}
+.avatar.add{background:rgba(255,255,255,.08);border:2px dashed var(--line);color:var(--dim);font-size:2.2rem}
+.lrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+#codeInput{text-transform:none;text-align:center;letter-spacing:.04em}
+.swatches{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.swatch{width:44px;height:44px;border-radius:50%;border:3px solid transparent;padding:0}
+.swatch.on{border-color:#fff}
+.emojis{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.emojibtn{width:48px;height:48px;border-radius:14px;border:2px solid var(--line);background:rgba(255,255,255,.06);font-size:1.5rem}
+.emojibtn.on{border-color:var(--accent);background:rgba(53,208,255,.15)}
+.plist{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.prow{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:16px;padding:8px 12px}
+.prow .avatar{width:44px;height:44px;font-size:1.4rem}
+.prow .pname{flex:1;text-align:left;font-weight:700}
+.linkbtn{background:none;border:0;color:var(--accent);font-weight:600;padding:6px}
 @media (max-width:860px){.mygrid{width:100%;max-width:520px;gap:14px 10px}.myapp .label{font-size:.74rem}}
 </style>
 
@@ -229,6 +256,7 @@ body[data-icons="clear"] .letterbox{background:rgba(255,255,255,.10)!important;b
 
 <div id="night" hidden role="button" tabindex="0" aria-label="Leave night clock"><b id="nightTime"></b><span>Tap to wake</span></div>
 
+<div id="loginScreen" hidden><div id="loginCard" role="dialog" aria-label="Home Hub login"></div></div>
 <dialog id="dlg"><div class="head"><h2 id="dlgTitle"></h2><button class="btn" id="close">Close</button></div>
   <div data-panel="settings" data-title="Settings">
     <h3>Wallpaper</h3>
@@ -249,6 +277,8 @@ body[data-icons="clear"] .letterbox{background:rgba(255,255,255,.10)!important;b
       <button class="iconopt" data-style="clear"><span class="sw sw-clear">Aa</span>Clear</button>
     </div>
     <p>Changes how every app icon looks, in both grids. Your choice is saved on this device.</p>
+    <h3>Profiles</h3>
+    <div id="profileSettings"></div>
     <h3>General</h3>
     <label class="field">Your name<input id="name" placeholder="Used in the greeting"></label>
     <label class="field">Clock format<select id="hour"><option value="12">12-hour</option><option value="24">24-hour</option></select></label>
@@ -631,6 +661,106 @@ if(rPlaying&&rList[rIdx]&&rList[rIdx].url===st.url){rAudio.pause();return}
 rList=stResults.slice();rPlay(st)});
 $('rStations').onclick=()=>{renderStChips();renderStations();openPanel('radio')};
 renderStChips();rUpdate();
+
+/* Profiles & login */
+const P_COLORS=[['#35d0ff','#2456c9'],['#ff5a7a','#c9184a'],['#ffb347','#f76707'],['#2bd48a','#0b8a5f'],['#b388ff','#6a3df0'],['#ffd43b','#e8590c'],['#38d9c0','#0b7285'],['#ffa8c5','#d6336c']];
+const P_EMOJI=['🦁','🐯','🐼','🦊','🐸','🐵','🚀','⚽','🎮','🎧','🌟','🍕'];
+let profiles=[];try{profiles=JSON.parse(store.get('profiles','[]'))}catch{profiles=[]}
+let activeProfile=store.get('activeProfile','');
+function saveProfiles(){store.set('profiles',JSON.stringify(profiles))}
+function profileById(id){return profiles.find(x=>x.id===id)}
+function avatarHtml(p){return `<span class="avatar" style="background:linear-gradient(145deg,${P_COLORS[p.color][0]},${P_COLORS[p.color][1]})">${P_EMOJI[p.emoji]}</span>`}
+function upsertProfile(name,color,emoji){
+let p=profiles.find(x=>x.name.toLowerCase()===name.toLowerCase());
+if(p){p.color=color;p.emoji=emoji}else{p={id:'p'+Date.now().toString(36),name,color,emoji};profiles.push(p)}
+saveProfiles();return p}
+function enterAs(p){
+activeProfile=p?p.id:'guest';store.set('activeProfile',activeProfile);
+who=p?p.name:'Guest';store.set('name',who);$('name').value=who;tick();
+$('loginScreen').hidden=true;renderProfileSettings()}
+function pairUrl(){
+let code=store.get('pairCode','');
+if(!code){code=Math.random().toString(36).slice(2,8).toUpperCase();store.set('pairCode',code)}
+return location.origin+location.pathname.replace(/[^/]*$/,'')+'companion.html#pair='+code}
+function drawQr(el,text){
+try{const qr=qrcode(0,'M');qr.addData(text);qr.make();el.innerHTML=qr.createSvgTag({cellSize:6,margin:0,scalable:true})}
+catch{el.innerHTML='<span class="qrFallback">'+text+'</span>'}}
+function showWelcome(){
+const card=$('loginCard');
+card.innerHTML=`<h2>Welcome to Home Hub</h2>
+<p>Scan this QR code with your phone camera to open the <b>Home Hub Companion</b> app and log in with your profile.</p>
+<div id="qrBox"></div>
+<p style="font-size:.85rem">On the same device? The Companion app can log you in instantly.<br>On your phone, it gives you a short login code to type here.</p>
+<label class="field">Login code<input id="codeInput" placeholder="HH1. ..." autocapitalize="off" autocorrect="off"></label>
+<p id="codeMsg" role="status"></p>
+<div class="lrow"><button class="btn primary" id="codeGo">Log in with code</button></div>
+<div class="lrow"><button class="btn" id="mkProfile">Create a profile on this device</button><button class="btn" id="guestBtn">Continue as guest</button></div>
+${profiles.length?'<div class="lrow"><button class="linkbtn" id="backPicker">Back to profiles</button></div>':''}`;
+$('loginScreen').hidden=false;
+drawQr($('qrBox'),pairUrl());
+$('codeGo').onclick=()=>{
+const raw=$('codeInput').value.trim();
+try{
+const b64=raw.replace(/^HH1\./i,'').replace(/-/g,'+').replace(/_/g,'/');
+const parts=decodeURIComponent(escape(atob(b64))).split('|');
+const name=(parts[0]||'').trim().slice(0,24);
+if(!name)throw 0;
+enterAs(upsertProfile(name,Math.min(7,Math.max(0,+parts[1]||0)),Math.min(11,Math.max(0,+parts[2]||0))));
+}catch{$('codeMsg').textContent='That code does not look right. Check it and try again.'}};
+$('mkProfile').onclick=()=>showAddProfile();
+$('guestBtn').onclick=()=>enterAs(null);
+const bp=$('backPicker');if(bp)bp.onclick=()=>showPicker()}
+function showPicker(){
+const card=$('loginCard');
+card.innerHTML=`<h2>Who is using Home Hub?</h2><p>Tap your profile. No password needed.</p>
+<div class="ptiles">${profiles.map(p=>`<button class="ptile" data-pid="${p.id}">${avatarHtml(p)}<span>${p.name}</span></button>`).join('')}
+<button class="ptile" id="addTile"><span class="avatar add">+</span><span>Add profile</span></button></div>
+<div class="lrow"><button class="btn" id="guestBtn">Guest mode</button></div>
+<div class="lrow"><button class="linkbtn" id="qrLogin">Log in with the Companion app (QR code)</button></div>`;
+$('loginScreen').hidden=false;
+card.querySelectorAll('[data-pid]').forEach(b=>b.onclick=()=>enterAs(profileById(b.dataset.pid)));
+$('addTile').onclick=()=>showAddProfile();
+$('guestBtn').onclick=()=>enterAs(null);
+$('qrLogin').onclick=()=>showWelcome()}
+function showAddProfile(){
+let color=0,emoji=0;
+const card=$('loginCard');
+card.innerHTML=`<h2>Add a profile</h2><p>Pick a name, a colour and a buddy.</p>
+<label class="field">Name<input id="pName" placeholder="Your name" maxlength="24"></label>
+<div class="swatches">${P_COLORS.map((c,i)=>`<button class="swatch${i===0?' on':''}" data-color="${i}" style="background:linear-gradient(145deg,${c[0]},${c[1]})" aria-label="Colour ${i+1}"></button>`).join('')}</div>
+<div class="emojis">${P_EMOJI.map((e,i)=>`<button class="emojibtn${i===0?' on':''}" data-emoji="${i}">${e}</button>`).join('')}</div>
+<p id="pMsg" role="status"></p>
+<div class="lrow"><button class="btn primary" id="pCreate">Create profile</button><button class="btn" id="pBack">Back</button></div>`;
+$('loginScreen').hidden=false;
+card.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>{color=+b.dataset.color;card.querySelectorAll('[data-color]').forEach(x=>x.classList.toggle('on',x===b))});
+card.querySelectorAll('[data-emoji]').forEach(b=>b.onclick=()=>{emoji=+b.dataset.emoji;card.querySelectorAll('[data-emoji]').forEach(x=>x.classList.toggle('on',x===b))});
+$('pCreate').onclick=()=>{
+const name=$('pName').value.trim();
+if(!name){$('pMsg').textContent='Type a name first.';return}
+enterAs(upsertProfile(name,color,emoji))};
+$('pBack').onclick=()=>profiles.length?showPicker():showWelcome()}
+function renderProfileSettings(){
+const box=$('profileSettings');if(!box)return;
+const cur=profileById(activeProfile);
+box.innerHTML=`<p>${cur?'Signed in as <b>'+cur.name+'</b>':activeProfile==='guest'?'You are in <b>guest mode</b>.':'No profile selected.'}</p>
+<div class="row" style="margin-bottom:6px"><button class="btn" id="switchProfile">Switch profile</button></div>
+<label class="row"><input type="checkbox" id="pickerToggle" ${store.get('picker','1')==='1'?'checked':''}> Ask who is using Home Hub when it opens</label>
+${profiles.length?'<div class="plist">'+profiles.map(p=>`<div class="prow">${avatarHtml(p)}<span class="pname">${p.name}</span><button class="btn" data-del="${p.id}">Delete</button></div>`).join('')+'</div>':''}
+<p>Profiles live on this device and set your greeting. The Companion app can create your profile on your phone and log you in here.</p>`;
+$('switchProfile').onclick=()=>{$('dlg').close();profiles.length?showPicker():showWelcome()};
+$('pickerToggle').onchange=e=>store.set('picker',e.target.checked?'1':'0');
+box.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+const p=profileById(b.dataset.del);
+if(p&&confirm('Delete the profile "'+p.name+'"?')){profiles=profiles.filter(x=>x.id!==p.id);saveProfiles();if(activeProfile===p.id){activeProfile='';store.set('activeProfile','')}renderProfileSettings()}})}
+function checkPendingLogin(){
+try{const raw=store.get('pendingLogin','');if(!raw)return;
+const d=JSON.parse(raw);store.set('pendingLogin','');
+if(d&&d.name)enterAs(upsertProfile(String(d.name).slice(0,24),Math.min(7,Math.max(0,+d.color||0)),Math.min(11,Math.max(0,+d.emoji||0))))}catch{}}
+window.addEventListener('storage',e=>{if(e.key==='hub.pendingLogin'&&e.newValue)checkPendingLogin()});
+renderProfileSettings();
+checkPendingLogin();
+if($('loginScreen').hidden&&store.get('picker','1')==='1'){
+if(!profiles.length)showWelcome();else showPicker()}
 
 /* Open the installed app. Android: intent link with a website fallback. iPhone and iPad: normal
    web links hand over to the app by themselves. Computers: app links for Spotify and WhatsApp. */
