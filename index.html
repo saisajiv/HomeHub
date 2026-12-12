@@ -1621,13 +1621,16 @@ const cur=['INR','SGD','USD','EUR','GBP','AED','JPY','AUD'];
 box.innerHTML=`<div style="display:flex;gap:8px"><label class="field" style="flex:1">From<select id="cFrom">${cur.map(c=>`<option${c==='SGD'?' selected':''}>${c}</option>`).join('')}</select></label>
 <label class="field" style="flex:1">To<select id="cTo">${cur.map(c=>`<option${c==='INR'?' selected':''}>${c}</option>`).join('')}</select></label></div>
 <label class="field">Amount<input type="number" id="cAmt" value="100"></label>
-<button class="btn primary" id="cGo">Convert</button><div class="toolout" id="cOut"></div><p>Live rates from Frankfurter.</p>`;
+<button class="btn primary" id="cGo">Convert</button><div class="toolout" id="cOut"></div><p>Live exchange rates, updated daily.</p>`;
 box.querySelector('#cGo').onclick=async()=>{
 const f=box.querySelector('#cFrom').value,t=box.querySelector('#cTo').value,a=+box.querySelector('#cAmt').value||0;
 box.querySelector('#cOut').textContent='Converting…';
-try{const d=await(await fetch(`https://api.frankfurter.app/latest?amount=${a}&from=${f}&to=${t}`)).json();
+try{const d=await(await fetch('https://open.er-api.com/v6/latest/'+f)).json();
+const rate=d.rates&&d.rates[t];if(!rate)throw 0;
+box.querySelector('#cOut').textContent=a+' '+f+' = '+(a*rate).toLocaleString(undefined,{maximumFractionDigits:2})+' '+t}
+catch{try{const d=await(await fetch(`https://api.frankfurter.dev/v1/latest?amount=${a}&from=${f}&to=${t}`)).json();
 box.querySelector('#cOut').textContent=a+' '+f+' = '+d.rates[t].toLocaleString(undefined,{maximumFractionDigits:2})+' '+t}
-catch{box.querySelector('#cOut').textContent='Rates unavailable right now.'}}}] ,
+catch{box.querySelector('#cOut').textContent='Rates unavailable right now.'}}}}] ,
 ['bmi','⚖️','BMI calculator','Body mass index',box=>{
 box.innerHTML='<label class="field">Height (cm)<input type="number" id="bH" value="150"></label><label class="field">Weight (kg)<input type="number" id="bW" value="45"></label><div class="toolout" id="bOut"></div>';
 const run=()=>{const h=+box.querySelector('#bH').value/100,w=+box.querySelector('#bW').value;
