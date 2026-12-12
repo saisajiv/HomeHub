@@ -5,6 +5,8 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700&family=Poppins:wght@400;600;800&family=Space+Grotesk:wght@400;600;700&family=Playfair+Display:wght@500;700&family=JetBrains+Mono:wght@400;700&family=Baloo+2:wght@500;700;800&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 /* Layout: full-bleed wallpaper; ambient column (clock, weather, timer) beside a square 4x4 launcher */
 :root{--ink:#fff;--dim:rgba(255,255,255,.74);--glass:rgba(12,18,32,.46);--line:rgba(255,255,255,.14);--accent:#35d0ff;--panel:#131b2c;--bg:#0a0f1c;--font:'Figtree',system-ui,sans-serif;color-scheme:dark}
@@ -391,7 +393,9 @@ body[data-theme="mono"]{--accent:#ffffff;--panel:#1a1a1e;--glass:rgba(20,20,24,.
   <div class="dgrid">
     <div class="dcard" id="navCard">
       <h4>Navigation</h4>
+      <div id="realMap" style="height:440px;border-radius:16px;overflow:hidden;background:#0d1626"></div>
       <canvas id="navCanvas" width="640" height="440"></canvas>
+      <div class="drow"><span>Home Nav</span><b id="navConn">Waiting for Companion…</b></div>
       <div class="drow"><span>Destination</span><b id="dDest">Home</b></div>
       <div class="drow"><span>ETA</span><b id="dEta">12 min · 6.4 km</b></div>
       <div class="drow"><span>Next turn</span><b id="dTurn">⬆ Continue straight</b></div>
@@ -2037,7 +2041,7 @@ const name=rList[rIdx]?rList[rIdx].name:'—';
 $('cpStation').textContent=name;$('pStation').textContent=name;
 $('tpVol').textContent=Math.round(rAudio.volume*100)}
 function openDash(){
-dashOpen=true;$('dash').hidden=false;syncDashMedia();dashLoop()}
+dashOpen=true;$('dash').hidden=false;syncDashMedia();dashLoop();initRealMap();writeNavState()}
 function closeDash(){
 dashOpen=false;$('dash').hidden=true;cancelAnimationFrame(dashRaf)}
 (function initDash(){
@@ -2072,6 +2076,92 @@ const dest=$('pDest').value.trim();if(!dest){toast('Type a destination first');r
 $('dDest').textContent=dest;dashT=0;
 toast('Destination sent to driver: '+dest);speak('Navigating to '+dest)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dashOpen)closeDash()})})();
+
+
+/* Home Nav: hub side — real map, real route, companion connection */
+let realMap=null,routeLine=null,startMarker=null,destMarker=null,navDest=null,navEtaText='—',startPoint=null;
+async function resolveStart(){
+if(startPoint)return startPoint;
+try{
+const pos=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{timeout:4000}));
+startPoint={lat:pos.coords.latitude,lon:pos.coords.longitude,label:'Your location'};return startPoint}catch{}
+try{
+const city=store.get('city','Singapore');
+const g=await(await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(city))).json();
+if(g.results&&g.results[0]){startPoint={lat:g.results[0].latitude,lon:g.results[0].longitude,label:g.results[0].name};return startPoint}}catch{}
+startPoint={lat:1.3521,lon:103.8198,label:'Singapore'};return startPoint}
+async function initRealMap(){
+if(realMap||typeof L==='undefined')return;
+try{
+const start=await resolveStart();
+realMap=L.map('realMap',{zoomControl:true,attributionControl:true}).setView([start.lat,start.lon],13);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(realMap);
+startMarker=L.marker([start.lat,start.lon]).addTo(realMap).bindPopup(start.label);
+$('navCanvas').hidden=true;
+setTimeout(()=>realMap.invalidateSize(),350);
+if(navDest)routeTo(navDest);
+}catch{realMap=null}}
+async function routeTo(dest){
+navDest=dest;
+$('dDest').textContent=dest.name;
+if(!realMap){await initRealMap();if(!realMap)return}
+const start=await resolveStart();
+if(destMarker)destMarker.remove();
+destMarker=L.marker([dest.lat,dest.lon]).addTo(realMap).bindPopup(dest.name).openPopup();
+try{
+const url=`https://router.project-osrm.org/route/v1/driving/${start.lon},${start.lat};${dest.lon},${dest.lat}?overview=full&geometries=geojson&steps=true`;
+const d=await(await fetch(url)).json();
+const route=d.routes&&d.routes[0];if(!route)throw 0;
+const coords=route.geometry.coordinates.map(c=>[c[1],c[0]]);
+if(routeLine)routeLine.remove();
+routeLine=L.polyline(coords,{color:'#35d0ff',weight:6,opacity:.95}).addTo(realMap);
+realMap.fitBounds(routeLine.getBounds(),{padding:[36,36]});
+const mins=Math.round(route.duration/60),km=(route.distance/1000).toFixed(1);
+navEtaText=mins+' min · '+km+' km';
+$('dEta').textContent=navEtaText;
+const step=route.legs[0].steps.find(st=>st.maneuver&&st.maneuver.type!=='depart')||route.legs[0].steps[0];
+if(step){
+const m=step.maneuver,road=step.name?' onto '+step.name:'';
+const icons={turn:'↪️',continue:'⬆',merge:'↗️',roundabout:'🔄',arrive:'🏁',fork:'↗️',end:'⬆'};
+$('dTurn').textContent=(icons[m.type]||'⬆')+' '+(m.modifier?m.modifier.replace('slight ','slightly ')+' ':'')+m.type+road}
+}catch{
+if(routeLine)routeLine.remove();
+routeLine=L.polyline([[start.lat,start.lon],[dest.lat,dest.lon]],{color:'#ffc42e',weight:5,dashArray:'8 8'}).addTo(realMap);
+realMap.fitBounds(routeLine.getBounds(),{padding:[36,36]});
+navEtaText='route unavailable — straight line shown';
+$('dEta').textContent=navEtaText}
+writeNavState()}
+function writeNavState(){
+try{store.set('navState',JSON.stringify({
+dest:navDest?navDest.name:'Home',eta:navEtaText,
+station:rList[rIdx]?rList[rIdx].name:'',playing:!!rPlaying,ts:Date.now()}))}catch{}}
+function applyNavPayload(p,source){
+if(!p)return;
+$('navConn').textContent='● Connected via Companion'+(source?' ('+source+')':'');
+$('navConn').style.color='#2bd48a';
+if(p.dest&&p.dest.lat!=null)routeTo(p.dest);
+if(p.climate!=null){clTempVal=p.climate;$('clTemp').textContent=(+p.climate).toFixed(1)+'°C'}
+if(p.station&&p.station.url){
+const st={name:p.station.name,url:p.station.url,genre:p.station.genre||'',country:'',home:''};
+rList=[st,...FEATURED.filter(x=>x.url!==st.url)];rIdx=0;rUpdate();syncDashMedia();
+toast('Home Nav: '+st.name+' — tap play on the radio')}
+if(p.dest)toast('Home Nav destination: '+p.dest.name);
+writeNavState()}
+window.addEventListener('storage',e=>{
+if(e.key==='hub.navLink'&&e.newValue){
+try{applyNavPayload(JSON.parse(e.newValue),'same device')}catch{}}});
+(function initNavLink(){
+try{const raw=store.get('navLink','');
+if(raw){const p=JSON.parse(raw);
+if(p&&Date.now()-p.ts<864e5)applyNavPayload(p,'same device')}}catch{}
+const m=location.hash.match(/#nav=([A-Za-z0-9_-]+)/);
+if(m){
+try{
+const json=decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/'))));
+applyNavPayload(JSON.parse(json),'connect link');
+openDash()}catch{}}
+if(location.hash==='#dash')openDash();
+setInterval(()=>{if(dashOpen)writeNavState()},8000)})();
 
 const HINTS=['Tap play on the radio bar for live music','Tap the mic and say: play radio','Each profile keeps its own apps and wallpaper','Add photos in Settings for the photo frame','Try the Sounds button for rain and ocean','Open the Dock Store to add more apps','Press and hold an app to move or customise it','Change the wallpaper in Settings','Add your name in Settings for a personal greeting','Set a 25 minute timer for a focus session','Find the night clock and full screen in Settings'];
 let hi=0;const nextHint=()=>{if(!editing)$('hint').textContent=HINTS[hi++%HINTS.length]};nextHint();setInterval(nextHint,8000);

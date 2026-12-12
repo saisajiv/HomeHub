@@ -15,6 +15,7 @@
 <meta property="og:image" content="https://saisajiv.github.io/HomeHub/logo-companion.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <style>
 :root{--ink:#fff;--dim:rgba(255,255,255,.74);--glass:rgba(12,18,32,.46);--line:rgba(255,255,255,.14);--accent:#35d0ff;--panel:#131b2c;--bg:#0a0f1c;--font:'Figtree',system-ui,sans-serif;color-scheme:dark}
 *{box-sizing:border-box}
@@ -49,6 +50,19 @@ h1{font-size:1.9rem;margin:6px 0 4px}
 .prow .pname{flex:1;font-weight:700}
 .prow .btn{padding:8px 14px}
 .badge{display:inline-block;background:rgba(53,208,255,.16);color:#bdefff;border:1px solid rgba(53,208,255,.4);border-radius:99px;padding:4px 12px;font-size:.8rem;font-weight:700}
+.homenav{background:#0b1220;border:1px solid rgba(53,208,255,.35);border-radius:28px;padding:20px;margin-bottom:16px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.homenav h2{margin:0 0 4px;font-size:1.35rem}
+.homenav .status{color:#2bd48a;font-weight:700}
+.homenav .status.wait{color:#ffc42e}
+.navtabs{display:flex;gap:8px;margin:14px 0}
+.navtabs button{flex:1;background:rgba(255,255,255,.07);border:2px solid var(--line);color:var(--ink);border-radius:16px;padding:12px 4px;font:inherit;font-weight:800;cursor:pointer}
+.navtabs button.on{border-color:var(--accent);background:rgba(53,208,255,.15)}
+.result{display:block;width:100%;text-align:left;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:12px 14px;margin:8px 0;font:inherit;cursor:pointer}
+.result small{color:var(--dim);display:block}
+.station{display:flex;justify-content:space-between;align-items:center;width:100%;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:13px 14px;margin:8px 0;font:inherit;font-weight:700;cursor:pointer;text-align:left}
+.station.on{border-color:#2bd48a;background:rgba(43,212,138,.14)}
+.qrbox{background:#fff;border-radius:18px;padding:14px;width:196px;margin:12px auto}
+.qrbox svg{display:block;width:100%;height:auto}
 </style></head>
 <body>
 <main>
@@ -56,6 +70,40 @@ h1{font-size:1.9rem;margin:6px 0 4px}
   <h1 id="title">Your profiles</h1>
   <p class="sub" id="subtitle">Create your profile here, then use it to log in to Home Hub on the big screen.</p>
   <div id="app"></div>
+  <div class="homenav" id="homeNav">
+    <span class="badge">🚗 HOME NAV</span>
+    <h2>Home Nav</h2>
+    <p style="color:var(--dim);margin:0">Your own Android Auto. Pick a destination, music and climate here — Home Hub's Supercar Display receives it live.</p>
+    <p class="status wait" id="navStatus">● Waiting for Home Hub… open the Dash on Home Hub</p>
+    <div class="navtabs">
+      <button data-navtab="nav" class="on">🧭 Nav</button>
+      <button data-navtab="media">🎵 Media</button>
+      <button data-navtab="climate">🌡️ Climate</button>
+    </div>
+    <div data-navpane="nav">
+      <label class="field">Where to?<input id="navQuery" placeholder="Search a real place, e.g. Marina Bay Singapore"></label>
+      <div class="row" style="justify-content:flex-start"><button class="btn primary" id="navSearch">Search</button></div>
+      <div id="navResults"></div>
+      <p id="navPicked" style="color:var(--dim)"></p>
+    </div>
+    <div data-navpane="media" hidden>
+      <p style="color:var(--dim)">Tap a station — it plays on Home Hub.</p>
+      <div id="navStations"></div>
+    </div>
+    <div data-navpane="climate" hidden>
+      <p style="color:var(--dim)">Cabin temperature sent to the Dash.</p>
+      <div style="display:flex;align-items:center;gap:14px;justify-content:center">
+        <button class="btn" id="navClDown">−</button>
+        <span id="navClTemp" style="font-size:2rem;font-weight:800">22.0°C</span>
+        <button class="btn" id="navClUp">+</button>
+      </div>
+    </div>
+    <div class="row"><button class="btn primary" id="navSend">Send to Home Hub</button></div>
+    <p id="navMsg" role="status" style="color:var(--dim)"></p>
+    <p style="color:var(--dim);font-size:.9rem">On a different device? Scan this QR code or open the link on the Home Hub screen — it connects with your destination, station and climate.</p>
+    <div class="qrbox" id="navQr"></div>
+    <div class="row"><button class="btn" id="navCopy">Copy connect link</button><a class="btn" id="navOpen" href="./#dash">Open Home Hub Dash</a></div>
+  </div>
   <div class="card">
     <h2>How login works</h2>
     <p>1. On Home Hub, the welcome screen shows a QR code.<br>
@@ -128,5 +176,73 @@ const p=profiles.find(x=>x.id===b.dataset.del);
 if(p&&confirm('Delete the profile "'+p.name+'"?')){profiles=profiles.filter(x=>x.id!==p.id);saveProfiles();renderHome()}});
 const add=$('addTile');if(add)add.onclick=showAdd}
 renderHome();
+
+/* Home Nav: companion side of the connection */
+const NAV_STATIONS=[
+{name:'BIG 92.7 FM',url:'https://stream.zeno.fm/dbstwo3dvhhtv',genre:'Hindi hits'},
+{name:'Big FM Tamil',url:'https://stream.zeno.fm/r2gn1pgm4qruv',genre:'Tamil hits'},
+{name:'90s Tamil Melodies',url:'https://stream.zeno.fm/tqnws2eafwzuv.aac',genre:'Tamil melodies'},
+{name:'Radio Paradise',url:'https://stream.radioparadise.com/mp3-192',genre:'Eclectic'},
+{name:'Capital FM',url:'https://media-ssl.musicradio.com/CapitalMP3',genre:'Pop'},
+{name:'BBC World Service',url:'https://stream.live.vc.bbcmedia.co.uk/bbc_world_service',genre:'News'}];
+let navPick=null,navStation=null,navClimate=22;
+function navPayload(){
+return{v:1,dest:navPick,station:navStation,climate:navClimate,ts:Date.now()}}
+function navLink(){
+const code=btoa(unescape(encodeURIComponent(JSON.stringify(navPayload())))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+return 'https://saisajiv.github.io/HomeHub/#nav='+code}
+function refreshNavQr(){
+try{const qr=qrcode(0,'M');qr.addData(navLink());qr.make();
+$('navQr').innerHTML=qr.createSvgTag({cellSize:5,margin:0,scalable:true})}catch{$('navQr').textContent='QR unavailable'}}
+function sendNav(msg){
+store.set('navLink',JSON.stringify(navPayload()));
+refreshNavQr();
+$('navMsg').textContent=msg||'Sent. If Home Hub is open on this device, the Dash updates instantly.'}
+document.querySelectorAll('[data-navtab]').forEach(b=>b.onclick=()=>{
+document.querySelectorAll('[data-navtab]').forEach(x=>x.classList.toggle('on',x===b));
+document.querySelectorAll('[data-navpane]').forEach(p=>p.hidden=p.dataset.navpane!==b.dataset.navtab)});
+$('navSearch').onclick=async()=>{
+const q=$('navQuery').value.trim();if(!q){$('navMsg').textContent='Type a place first.';return}
+$('navResults').innerHTML='<p style="color:var(--dim)">Searching real places…</p>';
+try{
+const res=await(await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&q='+encodeURIComponent(q))).json();
+if(!res.length){$('navResults').innerHTML='<p style="color:var(--dim)">No places found. Try adding the city.</p>';return}
+$('navResults').innerHTML='';
+for(const r of res){
+const b=document.createElement('button');b.className='result';
+const short=r.display_name.split(',').slice(0,2).join(',');
+b.innerHTML='📍 '+short+'<small>'+r.display_name+'</small>';
+b.onclick=()=>{
+navPick={name:short,lat:+r.lat,lon:+r.lon};
+$('navPicked').textContent='Destination: '+short+' ('+navPick.lat.toFixed(4)+', '+navPick.lon.toFixed(4)+')';
+sendNav('Destination sent to Home Hub: '+short)};
+$('navResults').append(b)}
+}catch{$('navResults').innerHTML='<p style="color:var(--dim)">Search unavailable right now. Check your connection.</p>'}};
+$('navStations').innerHTML='';
+for(const st of NAV_STATIONS){
+const b=document.createElement('button');b.className='station';
+b.innerHTML='<span>📻 '+st.name+'</span><small style="color:var(--dim)">'+st.genre+'</small>';
+b.onclick=()=>{
+navStation={name:st.name,url:st.url,genre:st.genre};
+document.querySelectorAll('.station').forEach(x=>x.classList.toggle('on',x===b));
+sendNav('Station sent to Home Hub: '+st.name)};
+$('navStations').append(b)}
+$('navClUp').onclick=()=>{navClimate=Math.min(28,navClimate+0.5);$('navClTemp').textContent=navClimate.toFixed(1)+'°C';sendNav('Climate sent: '+navClimate.toFixed(1)+'°C')};
+$('navClDown').onclick=()=>{navClimate=Math.max(16,navClimate-0.5);$('navClTemp').textContent=navClimate.toFixed(1)+'°C';sendNav('Climate sent: '+navClimate.toFixed(1)+'°C')};
+$('navSend').onclick=()=>sendNav();
+$('navCopy').onclick=async()=>{
+try{await navigator.clipboard.writeText(navLink());$('navMsg').textContent='Connect link copied. Open it on the Home Hub screen.'}
+catch{$('navMsg').textContent=navLink()}};
+function refreshNavStatus(){
+let st=null;try{st=JSON.parse(store.get('navState','null'))}catch{}
+const el=$('navStatus');
+if(st&&Date.now()-st.ts<45000){
+el.className='status';
+el.textContent='● Connected to Home Hub — destination '+(st.dest||'—')+', ETA '+(st.eta||'—')+', '+(st.station||'no station')+(st.playing?' playing':'')}
+else{
+el.className='status wait';
+el.textContent='● Waiting for Home Hub… open the Dash on Home Hub (same device connects instantly; other devices use the QR/link)'}}
+window.addEventListener('storage',e=>{if(e.key==='hub.navState')refreshNavStatus()});
+refreshNavStatus();setInterval(refreshNavStatus,5000);refreshNavQr();
 </script>
 </body></html>
