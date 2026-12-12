@@ -215,6 +215,28 @@ body[data-icons="clear"] .letterbox{background:rgba(255,255,255,.10)!important;b
 .prow .avatar{width:44px;height:44px;font-size:1.4rem}
 .prow .pname{flex:1;text-align:left;font-weight:700}
 .linkbtn{background:none;border:0;color:var(--accent);font-weight:600;padding:6px}
+.wxhours{display:flex;gap:6px;overflow-x:auto;background:var(--glass);border:1px solid var(--line);border-radius:20px;padding:10px 12px;backdrop-filter:blur(14px);scrollbar-width:none}
+.wxhours::-webkit-scrollbar{display:none}
+.wxh{flex:none;width:52px;text-align:center}
+.wxh .t{font-size:.72rem;color:var(--dim);font-weight:600}
+.wxh .i{font-size:1.25rem;line-height:1.5}
+.wxh .d{font-weight:700;font-size:.9rem}
+.wxh .r{font-size:.72rem;color:#7dd7ff;font-weight:700;min-height:1em}
+.srow2{display:flex;align-items:center;gap:12px;margin:14px 0}
+.srow2 label{flex:0 0 118px;font-weight:600}
+.srow2 input[type=range]{flex:1;accent-color:var(--accent)}
+#frame{position:fixed;inset:0;z-index:55;background:#000;cursor:pointer}
+#frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s ease}
+#frame img.on{opacity:1}
+#frame::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.55),transparent 45%)}
+#frameClock{position:absolute;left:34px;bottom:28px;z-index:2;text-shadow:0 2px 18px rgba(0,0,0,.6)}
+#frameClock .ft{font-size:clamp(3rem,8vw,6rem);font-weight:300;line-height:1}
+#frameClock .fd{font-size:1.15rem;color:rgba(255,255,255,.85)}
+#voiceToast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:70;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:12px 22px;font-weight:600;box-shadow:0 16px 44px rgba(0,0,0,.5);max-width:92vw;text-align:center}
+.micbtn{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(14px);display:grid;place-items:center;color:var(--ink)}
+.micbtn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.micbtn.listening{background:#e63b4e;color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(230,59,78,.55)}70%{box-shadow:0 0 0 16px rgba(230,59,78,0)}100%{box-shadow:0 0 0 0 rgba(230,59,78,0)}}
 @media (max-width:860px){.mygrid{width:100%;max-width:520px;gap:14px 10px}.myapp .label{font-size:.74rem}}
 </style>
 
@@ -222,6 +244,7 @@ body[data-icons="clear"] .letterbox{background:rgba(255,255,255,.10)!important;b
 <main>
   <div class="top">
     <div class="search"><input id="q" placeholder="Search the web" aria-label="Search the web"><a id="go" href="https://www.google.com/" target="_blank" rel="noopener">Search</a></div>
+    <button class="micbtn" id="micBtn" aria-label="Voice control"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
   </div>
   <section class="radio" aria-label="Radio">
     <div class="rnow">
@@ -236,6 +259,7 @@ body[data-icons="clear"] .letterbox{background:rgba(255,255,255,.10)!important;b
       <button class="rbtn" id="rFav" aria-label="Favourite this station"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.3 5 18.3 5c3.4 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg></button>
       <input type="range" id="rVol" min="0" max="100" value="80" aria-label="Volume">
       <button class="btn" id="rStations">Stations</button>
+      <button class="btn" id="rSounds">Sounds</button>
     </div>
     <audio id="rAudio" preload="none"></audio>
   </section>
@@ -248,6 +272,7 @@ body[data-icons="clear"] .letterbox{background:rgba(255,255,255,.10)!important;b
         <a class="card" id="wx" href="https://www.google.com/search?q=weather" target="_blank" rel="noopener"><span id="wxCity">Weather</span><strong id="wxTemp">Forecast</strong><span id="wxDesc">Tap to open</span></a>
         <button class="card" data-open="timer"><span>Timer</span><strong id="timerCard">Off</strong><span>Tap to set</span></button>
       </div>
+      <div class="wxhours" id="wxHours" hidden aria-label="Hourly forecast"></div>
     </section>
     <div class="tray"><nav class="grid" id="grid" aria-label="Apps"></nav><section class="myapps" aria-label="My Apps"><h2>My Apps</h2><div class="mygrid" id="mygrid"></div></section></div>
   </div>
@@ -256,6 +281,8 @@ body[data-icons="clear"] .letterbox{background:rgba(255,255,255,.10)!important;b
 
 <div id="night" hidden role="button" tabindex="0" aria-label="Leave night clock"><b id="nightTime"></b><span>Tap to wake</span></div>
 
+<div id="frame" hidden><img id="frameA" alt=""><img id="frameB" alt=""><div id="frameClock"><div class="ft" id="frameTime"></div><div class="fd" id="frameDate"></div></div></div>
+<div id="voiceToast" hidden role="status"></div>
 <div id="loginScreen" hidden><div id="loginCard" role="dialog" aria-label="Home Hub login"></div></div>
 <dialog id="dlg"><div class="head"><h2 id="dlgTitle"></h2><button class="btn" id="close">Close</button></div>
   <div data-panel="settings" data-title="Settings">
@@ -279,6 +306,12 @@ body[data-icons="clear"] .letterbox{background:rgba(255,255,255,.10)!important;b
     <p>Changes how every app icon looks, in both grids. Your choice is saved on this device.</p>
     <h3>Profiles</h3>
     <div id="profileSettings"></div>
+    <h3>Photo frame</h3>
+    <label class="field">Start photo frame after<select id="frameMins"><option value="0">Never</option><option value="1">1 minute idle</option><option value="2">2 minutes idle</option><option value="5">5 minutes idle</option><option value="10">10 minutes idle</option></select></label>
+    <label class="field">Add your photos<input type="file" id="framePhotos" accept="image/*" multiple></label>
+    <p id="frameCount" role="status"></p>
+    <div class="row" style="margin-bottom:6px"><button class="btn" id="framePreview">Preview photo frame</button><button class="btn" id="frameClear">Remove photos</button></div>
+    <p>Photos are stored only in this browser. With no photos, the frame shows Home Hub wallpapers.</p>
     <h3>General</h3>
     <label class="field">Your name<input id="name" placeholder="Used in the greeting"></label>
     <label class="field">Clock format<select id="hour"><option value="12">12-hour</option><option value="24">24-hour</option></select></label>
@@ -303,6 +336,11 @@ body[data-icons="clear"] .letterbox{background:rgba(255,255,255,.10)!important;b
     <div class="stlist" id="stList"></div>
     <p>Thousands of live stations from Radio Browser. Tap Play, tap the heart to keep a favourite.</p>
   </div>
+  <div data-panel="sounds" data-title="Ambient sounds">
+    <p>Mix calming sounds for studying or sleeping. Your mix is saved to your profile.</p>
+    <div id="soundRows"></div>
+    <div class="lrow"><button class="btn primary" id="sToggle">Play sounds</button></div>
+  </div>
   <div data-panel="store" data-title="Dock Store">
     <label class="field">Search apps<input id="storeSearch" placeholder="Try music, games, cricket..." autocapitalize="off" autocorrect="off"></label>
     <div class="chips" id="storeChips"></div>
@@ -324,7 +362,10 @@ body[data-icons="clear"] .letterbox{background:rgba(255,255,255,.10)!important;b
 
 <script>
 const $=id=>document.getElementById(id);
-const store={get(k,d){try{return localStorage.getItem('hub.'+k)??d}catch{return d}},set(k,v){try{localStorage.setItem('hub.'+k,v);return true}catch{return false}}};
+const PER_PROFILE=new Set(['apps','iconStyle','radioFavs','radioStation','radioVol','wall3','photo','rotate','notes','sounds','frameMins']);
+let NS='';
+const store={get(k,d){try{return localStorage.getItem('hub.'+(PER_PROFILE.has(k)&&NS?NS+'.':'')+k)??d}catch{return d}},
+set(k,v){try{localStorage.setItem('hub.'+(PER_PROFILE.has(k)&&NS?NS+'.':'')+k,v);return true}catch{return false}}};
 
 /* Apps: original line icons */
 const I={
@@ -674,10 +715,36 @@ function upsertProfile(name,color,emoji){
 let p=profiles.find(x=>x.name.toLowerCase()===name.toLowerCase());
 if(p){p.color=color;p.emoji=emoji}else{p={id:'p'+Date.now().toString(36),name,color,emoji};profiles.push(p)}
 saveProfiles();return p}
+function migrateLegacy(){
+try{if(localStorage.getItem('hub.migrated'))return;
+for(const k of PER_PROFILE){const v=localStorage.getItem('hub.'+k);
+if(v!==null&&localStorage.getItem('hub.'+NS+'.'+k)===null)localStorage.setItem('hub.'+NS+'.'+k,v)}
+localStorage.setItem('hub.migrated','1')}catch{}}
+function refreshProfileState(){
+try{appState={order:{},removed:[],custom:[]};
+const st=JSON.parse(store.get('apps','null'));if(st&&st.order&&st.removed&&st.custom)appState=st;
+refreshApps()}catch{}
+try{iconStyle=store.get('iconStyle','colour');applyIconStyle()}catch{}
+try{if(rPlaying)rAudio.pause();
+rFavs=[];try{rFavs=JSON.parse(store.get('radioFavs','[]'))}catch{rFavs=[]}
+rLast=null;try{rLast=JSON.parse(store.get('radioStation','null'))}catch{rLast=null}
+rList=FEATURED.slice();rIdx=0;
+if(rLast){const i=rList.findIndex(x=>x.url===rLast.url);if(i>=0)rIdx=i;else{rList=[rLast,...rList];rIdx=0}}
+rAudio.removeAttribute('src');rPlaying=false;
+rAudio.volume=(+store.get('radioVol','80'))/100;$('rVol').value=Math.round(rAudio.volume*100);
+rUpdate();renderStations()}catch{}
+try{wi=+store.get('wall3','5');custom=store.get('photo','');
+$('walls').querySelector('[data-i="-1"]')?.remove();
+if(custom)thumb(-1,'My photo',custom);
+setWall(wi);$('rotate').checked=store.get('rotate','')==='1'}catch{}
+try{$('notes').value=store.get('notes','')}catch{}
+try{loadSoundsMix()}catch{}
+try{armFrame()}catch{}}
 function enterAs(p){
 activeProfile=p?p.id:'guest';store.set('activeProfile',activeProfile);
+NS='p.'+activeProfile;migrateLegacy();
 who=p?p.name:'Guest';store.set('name',who);$('name').value=who;tick();
-$('loginScreen').hidden=true;renderProfileSettings()}
+$('loginScreen').hidden=true;renderProfileSettings();refreshProfileState()}
 function pairUrl(){
 let code=store.get('pairCode','');
 if(!code){code=Math.random().toString(36).slice(2,8).toUpperCase();store.set('pairCode',code)}
@@ -761,6 +828,8 @@ renderProfileSettings();
 checkPendingLogin();
 if($('loginScreen').hidden&&store.get('picker','1')==='1'){
 if(!profiles.length)showWelcome();else showPicker()}
+else if($('loginScreen').hidden&&activeProfile){
+const ap=profileById(activeProfile);enterAs(ap||null)}
 
 /* Open the installed app. Android: intent link with a website fallback. iPhone and iPad: normal
    web links hand over to the app by themselves. Computers: app links for Spotify and WhatsApp. */
@@ -826,11 +895,24 @@ async function weather(){
   try{
     const g=await(await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(city))).json();
     const l=g.results[0];
-    const d=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${l.latitude}&longitude=${l.longitude}&current=temperature_2m,weather_code`)).json();
+    const d=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${l.latitude}&longitude=${l.longitude}&current=temperature_2m,weather_code&hourly=temperature_2m,precipitation_probability,weather_code&forecast_days=2&timezone=auto`)).json();
     const c=d.current.weather_code;
+    const desc=c===0?'Clear':c<=3?'Partly cloudy':c<=48?'Foggy':c<=67?'Rain':c<=77?'Snow':c<=82?'Showers':c<=86?'Snow showers':'Thunderstorm';
     $('wxCity').textContent=l.name;
     $('wxTemp').textContent=Math.round(d.current.temperature_2m)+'°C';
-    $('wxDesc').textContent=c===0?'Clear':c<=3?'Partly cloudy':c<=48?'Foggy':c<=67?'Rain':c<=77?'Snow':c<=82?'Showers':c<=86?'Snow showers':'Thunderstorm';
+    $('wxDesc').textContent=desc;
+    window.__wxSummary='In '+l.name+' it is '+Math.round(d.current.temperature_2m)+' degrees and '+desc.toLowerCase()+'.';
+    try{
+      const icon=code=>code===0?'☀️':code<=2?'🌤️':code===3?'☁️':code<=48?'🌫️':code<=57?'🌦️':code<=67?'🌧️':code<=77?'🌨️':code<=82?'🌦️':code<=86?'🌨️':'⛈️';
+      const times=d.hourly.time,nowIdx=Math.max(0,times.findIndex(t=>new Date(t)>new Date())-1);
+      let html='';
+      for(let i=nowIdx;i<Math.min(nowIdx+12,times.length);i++){
+        const hr=new Date(times[i]).getHours();
+        const label=i===nowIdx?'Now':((hr%12)||12)+(hr<12?'am':'pm');
+        const rain=d.hourly.precipitation_probability?d.hourly.precipitation_probability[i]:0;
+        html+=`<div class="wxh"><div class="t">${label}</div><div class="i">${icon(d.hourly.weather_code[i])}</div><div class="d">${Math.round(d.hourly.temperature_2m[i])}°</div><div class="r">${rain>=10?'💧'+rain+'%':''}</div></div>`}
+      $('wxHours').innerHTML=html;$('wxHours').hidden=false;
+    }catch{}
   }catch{}
 }
 $('saveCity').onclick=()=>{store.set('city',$('city').value.trim()||'New Delhi');weather();$('dlg').close()};
@@ -921,7 +1003,193 @@ $('nightBtn').onclick=()=>{$('dlg').close();$('night').hidden=false;$('night').f
 $('night').onclick=()=>$('night').hidden=true;
 $('night').onkeydown=()=>$('night').hidden=true;
 $('fullBtn').onclick=async()=>{$('dlg').close();try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen();await navigator.wakeLock?.request('screen')}}catch{$('hint').textContent='Full screen is not available in this view.'}};
-const HINTS=['Tap play on the radio bar for live music','Open the Dock Store to add more apps','Press and hold an app to move or customise it','Change the wallpaper in Settings','Add your name in Settings for a personal greeting','Set a 25 minute timer for a focus session','Find the night clock and full screen in Settings'];
+
+/* Ambient sounds */
+const SOUNDS=[['rain','🌧️ Rain'],['ocean','🌊 Ocean'],['fan','🌀 Fan'],['fire','🔥 Fireplace']];
+const S_SCALE={rain:.5,ocean:.55,fan:.6,fire:.4};
+let sCtx=null,sMaster=null,sNodes={},sMix={rain:0,ocean:0,fan:0,fire:0},sOn=false;
+function brownBuffer(){const b=sCtx.createBuffer(1,sCtx.sampleRate*3,sCtx.sampleRate),d=b.getChannelData(0);let last=0;
+for(let i=0;i<d.length;i++){const w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.4}return b}
+function whiteBuffer(){const b=sCtx.createBuffer(1,sCtx.sampleRate,sCtx.sampleRate),d=b.getChannelData(0);
+for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
+function buildSounds(){
+if(sCtx)return;
+sCtx=new (window.AudioContext||window.webkitAudioContext)();
+sMaster=sCtx.createGain();sMaster.gain.value=.9;sMaster.connect(sCtx.destination);
+const buf=brownBuffer();
+const mk=(type,freq,q)=>{const src=sCtx.createBufferSource();src.buffer=buf;src.loop=true;
+const f=sCtx.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;
+const g=sCtx.createGain();g.gain.value=0;src.connect(f);f.connect(g);g.connect(sMaster);src.start();return{g,f}};
+sNodes.rain=mk('bandpass',1500,.35);
+sNodes.ocean=mk('lowpass',520,.6);
+const lfo=sCtx.createOscillator();lfo.frequency.value=.09;
+const lg=sCtx.createGain();lg.gain.value=0;lfo.connect(lg);lg.connect(sNodes.ocean.g.gain);lfo.start();
+sNodes.ocean.lfoGain=lg;
+sNodes.fan=mk('lowpass',320,.5);
+sNodes.fire=mk('lowpass',430,.5);
+setInterval(()=>{
+if(!sOn||!sMix.fire||Math.random()>.55)return;
+const src=sCtx.createBufferSource();src.buffer=whiteBuffer();
+const f=sCtx.createBiquadFilter();f.type='highpass';f.frequency.value=1600;
+const g=sCtx.createGain();const t=sCtx.currentTime,v=(sMix.fire/100)*(.12+Math.random()*.3);
+g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.05+Math.random()*.08);
+src.connect(f);f.connect(g);g.connect(sMaster);src.start();src.stop(t+.2)},280)}
+function applySounds(){
+if(!sCtx)return;const t=sCtx.currentTime;
+for(const [k] of SOUNDS){
+const lvl=sOn?sMix[k]/100:0;
+const base=k==='ocean'?lvl*S_SCALE[k]*.62:lvl*S_SCALE[k];
+sNodes[k].g.gain.setTargetAtTime(base,t,.4);
+if(k==='ocean')sNodes.ocean.lfoGain.gain.setTargetAtTime(lvl*S_SCALE[k]*.38,t,.4)}}
+function setSoundsOn(on){
+sOn=on;
+if(on){buildSounds();sCtx.resume();applySounds()}
+else if(sCtx){applySounds();setTimeout(()=>{if(!sOn&&sCtx)sCtx.suspend()},900)}
+const b=$('sToggle');if(b)b.textContent=sOn?'Pause sounds':'Play sounds'}
+function loadSoundsMix(){
+try{const m=JSON.parse(store.get('sounds','null'));if(m)sMix={rain:0,ocean:0,fan:0,fire:0,...m}}catch{}
+document.querySelectorAll('[data-sound]').forEach(r=>r.value=sMix[r.dataset.sound]||0);
+applySounds()}
+(function initSounds(){
+const rows=$('soundRows');if(!rows)return;
+rows.innerHTML=SOUNDS.map(([k,label])=>`<div class="srow2"><label>${label}</label><input type="range" min="0" max="100" value="0" data-sound="${k}" aria-label="${label} volume"></div>`).join('');
+rows.querySelectorAll('[data-sound]').forEach(r=>r.addEventListener('input',()=>{
+sMix[r.dataset.sound]=+r.value;store.set('sounds',JSON.stringify(sMix));
+if(+r.value>0&&!sOn)setSoundsOn(true);else applySounds()}));
+$('sToggle').onclick=()=>setSoundsOn(!sOn);
+$('rSounds').onclick=()=>openPanel('sounds');
+loadSoundsMix()})();
+
+/* Photo frame screensaver */
+let frameTimer=null,frameShow=null,framePhotosCache=null,frameIdx=0,frameFlip=false;
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('homehub',1);
+r.onupgradeneeded=()=>r.result.createObjectStore('photos',{autoIncrement:true});
+r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function idbAll(){const db=await idb();return new Promise((res,rej)=>{
+const q=db.transaction('photos').objectStore('photos').getAll();
+q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error)})}
+async function idbAdd(v){const db=await idb();return new Promise((res,rej)=>{
+const q=db.transaction('photos','readwrite').objectStore('photos').add(v);
+q.onsuccess=()=>res();q.onerror=()=>rej(q.error)})}
+async function idbClear(){const db=await idb();return new Promise((res,rej)=>{
+const q=db.transaction('photos','readwrite').objectStore('photos').clear();
+q.onsuccess=()=>res();q.onerror=()=>rej(q.error)})}
+async function refreshFrameCount(){
+try{const all=await idbAll();framePhotosCache=all;
+$('frameCount').textContent=all.length?all.length+' photo'+(all.length>1?'s':'')+' in your frame.':'No photos yet — the frame will show Home Hub wallpapers.'}
+catch{$('frameCount').textContent=''}}
+function frameClockTick(){
+const now=new Date();
+let h=now.getHours();const ampm=h<12?'AM':'PM';h=h%12||12;
+$('frameTime').textContent=h+':'+String(now.getMinutes()).padStart(2,'0')+' '+ampm;
+$('frameDate').textContent=now.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})+(who?' · '+who:'')}
+async function startFrame(){
+if(!$('loginScreen').hidden||$('dlg').open||editing||!$('night').hidden){armFrame();return}
+let pics=framePhotosCache;
+if(!pics){try{pics=await idbAll();framePhotosCache=pics}catch{pics=[]}}
+if(!pics.length)pics=WALLS.map(w=>w[1]);
+frameIdx=Math.floor(Math.random()*pics.length);
+const show=()=>{
+const img=$(frameFlip?'frameA':'frameB'),other=$(frameFlip?'frameB':'frameA');
+img.src=pics[frameIdx%pics.length];img.classList.add('on');other.classList.remove('on');
+frameFlip=!frameFlip;frameIdx++};
+$('frame').hidden=false;frameClockTick();show();
+clearInterval(frameShow);
+frameShow=setInterval(()=>{frameClockTick();show()},8000)}
+function stopFrame(){
+if($('frame').hidden)return;
+$('frame').hidden=true;clearInterval(frameShow);armFrame()}
+function armFrame(){
+clearTimeout(frameTimer);
+const mins=+store.get('frameMins','2');
+if(!mins||!$('frame').hidden)return;
+frameTimer=setTimeout(startFrame,mins*60000)}
+['pointerdown','keydown','touchstart','wheel'].forEach(ev=>
+document.addEventListener(ev,()=>{if(!$('frame').hidden)stopFrame();else armFrame()},{passive:true}));
+(function initFrame(){
+const sel=$('frameMins');if(!sel)return;
+sel.value=store.get('frameMins','2');
+sel.onchange=()=>{store.set('frameMins',sel.value);armFrame()};
+$('framePhotos').onchange=async e=>{
+const files=[...e.target.files];let added=0;
+for(const f of files){
+try{const url=await new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(f);
+img.onload=()=>{const k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');
+c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.8))};
+img.onerror=rej;img.src=u});
+await idbAdd(url);added++}catch{}}
+framePhotosCache=null;await refreshFrameCount();
+if(added)$('frameCount').textContent=added+' photo'+(added>1?'s':'')+' added. '+$('frameCount').textContent;
+e.target.value=''};
+$('frameClear').onclick=async()=>{if(confirm('Remove all photos from the frame?')){
+try{await idbClear()}catch{}framePhotosCache=null;refreshFrameCount()}};
+$('framePreview').onclick=()=>{$('dlg').close();startFrame()};
+refreshFrameCount();armFrame()})();
+
+/* Voice control */
+let toastTimer=null;
+function toast(msg,ms=3400){
+const t=$('voiceToast');t.textContent=msg;t.hidden=false;
+clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,ms)}
+function speak(msg){
+try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(msg);u.rate=1.02;speechSynthesis.speak(u)}catch{}}
+const NUMWORDS={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,fifteen:15,twenty:20,thirty:30,forty:40,sixty:60};
+function parseNum(text){const m=text.match(/\d+/);if(m)return +m[0];
+for(const w in NUMWORDS)if(text.includes(w))return NUMWORDS[w];return 0}
+function voiceCommand(raw){
+const text=raw.toLowerCase().replace(/[.!?]+$/,'').trim();
+const say=m=>{toast(m);speak(m)};
+if(/^(play|start)( the)? radio/.test(text)||text==='play music'){
+if(rPlaying)say('Radio is already playing');else{rPlay(rList[rIdx]);say('Playing '+rList[rIdx].name)}return}
+if(/^(pause|stop)( the)? radio/.test(text)){rAudio.pause();say('Radio paused');return}
+if(text.includes('next station')){rStep(1);say('Next station');return}
+if(text.includes('previous station')||text.includes('last station')){rStep(-1);say('Previous station');return}
+if(text.includes('volume up')){const v=Math.min(100,Math.round(rAudio.volume*100)+20);rAudio.volume=v/100;$('rVol').value=v;store.set('radioVol',v);say('Volume '+v);return}
+if(text.includes('volume down')){const v=Math.max(0,Math.round(rAudio.volume*100)-20);rAudio.volume=v/100;$('rVol').value=v;store.set('radioVol',v);say('Volume '+v);return}
+if(text.includes('timer')){
+const n=parseNum(text);if(!n){say('Say it like: set a timer for 5 minutes');return}
+const secs=text.includes('second')?n:n*60;
+setLen(secs/60);try{audio=audio||new AudioContext();audio.resume()}catch{}
+end=Date.now()+secs*1000;left=secs*1000;show();
+say('Timer set for '+(text.includes('second')?n+' seconds':n+' minutes'));return}
+if(text.includes('weather')){say(window.__wxSummary||'Weather is on the home screen');return}
+if(text.includes('what time')||text==='time'){say('It is '+$('time').textContent+' '+$('ampm').textContent);return}
+if(text.includes('photo frame')||text.includes('screensaver')){say('Starting photo frame');startFrame();return}
+if(text.includes('rain sound')){sMix.rain=70;store.set('sounds',JSON.stringify(sMix));loadSoundsMix();setSoundsOn(true);say('Rain sounds on');return}
+if(text.includes('stop sounds')||text.includes('sounds off')){setSoundsOn(false);say('Sounds off');return}
+for(const style of['dark','light','clear','colourful','colorful']){
+if(text.includes(style+' icon')){iconStyle=style==='colorful'?'colour':style;store.set('iconStyle',iconStyle);applyIconStyle();say(style+' icons');return}}
+if(text.includes('guest mode')){enterAs(null);say('Guest mode');return}
+if(text.includes('switch profile')||text.includes('log out')||text.includes('change profile')){
+profiles.length?showPicker():showWelcome();say('Who is using Home Hub?');return}
+if(text.includes('night clock')){$('night').hidden=false;$('night').focus();return}
+const searchMatch=text.match(/^(?:search(?: for)?|google) (.+)$/);
+if(searchMatch){window.open('https://www.google.com/search?q='+encodeURIComponent(searchMatch[1]),'_blank');say('Searching for '+searchMatch[1]);return}
+const openMatch=text.match(/^open (.+)$/);
+if(openMatch){
+const want=openMatch[1].trim();
+if(want.includes('companion')){window.open('companion.html','_blank');say('Opening Companion');return}
+const all=[...gridApps('main'),...gridApps('my')];
+const app=all.find(a=>a.name.toLowerCase()===want)||all.find(a=>a.name.toLowerCase().includes(want))||all.find(a=>want.includes(a.name.toLowerCase()));
+if(app){say('Opening '+app.name);
+if(app.builtin)openPanel(app.target);else window.open(app.href||app.target,'_blank');return}
+say('I could not find '+want+' in your apps');return}
+say('I heard "'+raw+'". Try: play radio, open YouTube, set a timer for 5 minutes.')}
+(function initVoice(){
+const btn=$('micBtn');if(!btn)return;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+btn.onclick=()=>{
+if(!SR){toast('Voice control needs Chrome or Edge on this device.');return}
+const rec=new SR();rec.lang=navigator.language||'en-US';rec.interimResults=false;rec.maxAlternatives=1;
+btn.classList.add('listening');toast('Listening… say a command',6000);
+rec.onresult=e=>{btn.classList.remove('listening');voiceCommand(e.results[0][0].transcript)};
+rec.onerror=e=>{btn.classList.remove('listening');
+toast(e.error==='not-allowed'?'Microphone permission was blocked. Allow it in the browser settings.':'I did not catch that. Tap the mic and try again.')};
+rec.onend=()=>btn.classList.remove('listening');
+try{rec.start()}catch{btn.classList.remove('listening');toast('Voice control could not start.')}}})();
+
+const HINTS=['Tap play on the radio bar for live music','Tap the mic and say: play radio','Each profile keeps its own apps and wallpaper','Add photos in Settings for the photo frame','Try the Sounds button for rain and ocean','Open the Dock Store to add more apps','Press and hold an app to move or customise it','Change the wallpaper in Settings','Add your name in Settings for a personal greeting','Set a 25 minute timer for a focus session','Find the night clock and full screen in Settings'];
 let hi=0;const nextHint=()=>{if(!editing)$('hint').textContent=HINTS[hi++%HINTS.length]};nextHint();setInterval(nextHint,8000);
 </script>
 
