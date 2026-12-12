@@ -292,6 +292,43 @@ body[data-theme="mono"]{--accent:#ffffff;--panel:#1a1a1e;--glass:rgba(20,20,24,.
 .ttt{display:grid;grid-template-columns:repeat(3,84px);gap:8px;justify-content:center;margin:12px auto}
 .ttt button{height:84px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.07);font-size:2.2rem;font-weight:800;color:var(--ink);cursor:pointer}
 .toolout{font-size:1.25rem;font-weight:800;margin:10px 0;word-break:break-all}
+#dash{position:fixed;inset:0;z-index:58;background:radial-gradient(120% 120% at 50% 0%,#1a2438 0%,#070b14 60%,#04060c 100%);color:#eef3ff;overflow:auto;padding:14px;font-family:'Space Grotesk',system-ui,sans-serif}
+#dash .dtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+#dash .dtop h2{margin:0;font-size:1.3rem;letter-spacing:.14em}
+#dash .dbtn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#eef3ff;border-radius:99px;padding:9px 16px;font-weight:700;cursor:pointer;font:inherit}
+#dash .dbtn.on{background:#e63b4e;border-color:#e63b4e;color:#fff}
+#dash .dgrid{display:grid;grid-template-columns:300px 1fr 300px;gap:14px;align-items:start}
+@media(max-width:980px){#dash .dgrid{grid-template-columns:1fr}}
+#dash .dcard{background:rgba(13,20,36,.72);border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:16px;backdrop-filter:blur(10px)}
+#dash .dcard h4{margin:0 0 10px;font-size:.78rem;letter-spacing:.16em;color:#8fa3c8;text-transform:uppercase}
+#dash .drow{display:flex;justify-content:space-between;padding:5px 0;font-size:.98rem}
+#dash .drow b{font-variant-numeric:tabular-nums}
+#dash .bar{height:10px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin:6px 0 10px}
+#dash .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#35d0ff,#2bd48a);transition:width .2s}
+#dash .bar.hot i{background:linear-gradient(90deg,#ffc42e,#e63b4e)}
+#dash .center{text-align:center}
+#dash #gear{font-size:6.2rem;font-weight:800;line-height:.95;text-shadow:0 0 34px rgba(230,59,78,.55)}
+#dash #speed{font-size:3.4rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+#dash .unit{color:#8fa3c8;font-weight:700;letter-spacing:.2em}
+#dash .pedals{display:flex;gap:12px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+#dash .pedal{border:0;border-radius:18px;padding:20px 30px;font-size:1.15rem;font-weight:800;cursor:pointer;color:#fff;font:inherit;touch-action:none;user-select:none;-webkit-user-select:none}
+#dash .pedal.gas{background:linear-gradient(180deg,#2bd48a,#149e5f)}
+#dash .pedal.brake{background:linear-gradient(180deg,#ff5a7a,#c81e3a)}
+#dash .pedal.steer{background:rgba(255,255,255,.12);padding:20px 24px}
+#dash .pedal:active{transform:scale(.96)}
+#dash .manettino{display:flex;gap:6px;flex-wrap:wrap}
+#dash .manettino button{flex:1;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.14);color:#eef3ff;border-radius:14px;padding:10px 4px;font-weight:800;cursor:pointer;font:inherit;font-size:.85rem}
+#dash .manettino button.on{border-color:#ffc42e;background:rgba(255,196,46,.16);color:#ffc42e}
+#dash canvas{max-width:100%}
+#dash .tyres{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#dash .tyre{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:10px;text-align:center}
+#dash .tyre b{font-size:1.25rem}
+#dash .passenger{display:none}
+#dash.showPassenger .passenger{display:block}
+#dash[data-layout="nav"] .dgrid{grid-template-columns:1fr}
+#dash[data-layout="media"] .dgrid{grid-template-columns:1fr 1fr}
+#dash[data-layout="media"] #navCard{display:none}
+
 @media (max-width:860px){.mygrid{width:100%;max-width:520px;gap:14px 10px}.myapp .label{font-size:.74rem}}
 </style>
 
@@ -303,6 +340,7 @@ body[data-theme="mono"]{--accent:#ffffff;--panel:#1a1a1e;--glass:rgba(20,20,24,.
     <button class="topbtn" id="widgetsBtn">Widgets</button>
     <button class="topbtn" id="gamesBtn">Games</button>
     <button class="topbtn" id="toolsBtn">Tools</button>
+    <button class="topbtn" id="dashBtn">🏎️ Dash</button>
   </div>
   <section class="radio" aria-label="Radio">
     <div class="rnow">
@@ -340,6 +378,97 @@ body[data-theme="mono"]{--accent:#ffffff;--panel:#1a1a1e;--glass:rgba(20,20,24,.
 
 <div id="night" hidden role="button" tabindex="0" aria-label="Leave night clock"><b id="nightTime"></b><span>Tap to wake</span></div>
 
+<div id="dash" hidden data-layout="split">
+  <div class="dtop">
+    <h2>🏎️ SUPERCAR DISPLAY</h2>
+    <span style="flex:1"></span>
+    <button class="dbtn" data-layout-btn="nav">Full navigation</button>
+    <button class="dbtn" data-layout-btn="split">Split</button>
+    <button class="dbtn" data-layout-btn="media">Media</button>
+    <button class="dbtn" id="passengerBtn">Passenger display</button>
+    <button class="dbtn" id="dashExit">✕ Exit</button>
+  </div>
+  <div class="dgrid">
+    <div class="dcard" id="navCard">
+      <h4>Navigation</h4>
+      <canvas id="navCanvas" width="640" height="440"></canvas>
+      <div class="drow"><span>Destination</span><b id="dDest">Home</b></div>
+      <div class="drow"><span>ETA</span><b id="dEta">12 min · 6.4 km</b></div>
+      <div class="drow"><span>Next turn</span><b id="dTurn">⬆ Continue straight</b></div>
+    </div>
+    <div>
+      <div class="dcard" id="adasCard">
+        <h4>Driver assistance · ADAS</h4>
+        <canvas id="adasCanvas" width="300" height="240"></canvas>
+        <div class="drow"><span>Adaptive cruise</span><b id="dAcc">Ready</b></div>
+        <div class="drow"><span>Lane keeping</span><b id="dLane">Centred ✓</b></div>
+        <div class="drow"><span>Blind spot</span><b id="dBlind">Clear</b></div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="dbtn" id="accBtn" style="flex:1">ACC on/off</button>
+          <button class="dbtn" id="camBtn" style="flex:1">360° camera</button>
+        </div>
+        <div id="camView" hidden style="margin-top:10px">
+          <canvas id="camCanvas" width="300" height="190"></canvas>
+          <div class="drow"><span>Parking sensors</span><b id="dPark">Rear 1.8 m · Front 2.4 m</b></div>
+        </div>
+      </div>
+      <div class="dcard passenger" style="margin-top:14px">
+        <h4>Passenger display</h4>
+        <label class="field" style="color:#eef3ff">Search destination<input type="text" id="pDest" placeholder="e.g. Marina Bay" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#eef3ff"></label>
+        <button class="dbtn" id="pSend" style="width:100%">Send to driver screen</button>
+        <div class="drow" style="margin-top:8px"><span>Now playing</span><b id="pStation">—</b></div>
+        <button class="dbtn" id="pNext" style="width:100%;margin-top:6px">Passenger: next station</button>
+      </div>
+    </div>
+    <div>
+      <div class="dcard" id="mediaCard">
+        <h4>Apple CarPlay · Android Auto</h4>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center;font-size:1.7rem">
+          <div>🗺️<br><small style="font-size:.75rem">Maps</small></div>
+          <div>🎵<br><small style="font-size:.75rem">Music</small></div>
+          <div>📞<br><small style="font-size:.75rem">Phone</small></div>
+          <div>💬<br><small style="font-size:.75rem">Messages</small></div>
+          <div>🎙️<br><small style="font-size:.75rem">Podcasts</small></div>
+          <div>📻<br><small style="font-size:.75rem">Radio</small></div>
+          <div>🌤️<br><small style="font-size:.75rem">Weather</small></div>
+          <div>⚙️<br><small style="font-size:.75rem">Settings</small></div>
+        </div>
+        <div class="drow" style="margin-top:10px"><span>Now playing</span><b id="cpStation">—</b></div>
+        <div style="display:flex;gap:8px;margin-top:6px">
+          <button class="dbtn" id="cpPrev" style="flex:1">⏮</button>
+          <button class="dbtn" id="cpPlay" style="flex:1">▶ / ⏸</button>
+          <button class="dbtn" id="cpNext" style="flex:1">⏭</button>
+          <button class="dbtn" id="cpVoice" style="flex:1">🎤 Voice</button>
+        </div>
+      </div>
+      <div class="dcard" style="margin-top:14px">
+        <h4>Climate</h4>
+        <div class="drow"><span>Temperature</span><b id="clTemp">22.0°C</b></div>
+        <div style="display:flex;gap:8px">
+          <button class="dbtn" id="clDown" style="flex:1">− Cooler</button>
+          <button class="dbtn" id="clUp" style="flex:1">+ Warmer</button>
+        </div>
+        <div class="drow" style="margin-top:8px"><span>Fan</span><b id="clFan">Auto · 3</b></div>
+        <div style="display:flex;gap:8px">
+          <button class="dbtn" id="fanDown" style="flex:1">Fan −</button>
+          <button class="dbtn" id="fanUp" style="flex:1">Fan +</button>
+        </div>
+      </div>
+      <div class="dcard" style="margin-top:14px">
+        <h4>Steering touchpad</h4>
+        <p style="color:#8fa3c8;margin:0 0 8px">Thumb controls — hands stay at 9 and 3.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <button class="dbtn" id="tpVolUp">🔊 Volume +</button>
+          <button class="dbtn" id="tpVolDown">🔉 Volume −</button>
+          <button class="dbtn" id="tpNext">⏭ Next track</button>
+          <button class="dbtn" id="tpVoice">🎤 Voice assistant</button>
+        </div>
+        <div class="drow" style="margin-top:8px"><span>Volume</span><b id="tpVol">80</b></div>
+      </div>
+    </div>
+  </div>
+  <p style="color:#8fa3c8;text-align:center;margin-top:12px">Anti-glare curved OLED · high brightness · layouts: Full navigation / Split / Media</p>
+</div>
 <div id="frame" hidden><img id="frameA" alt=""><img id="frameB" alt=""><div id="frameClock"><div class="ft" id="frameTime"></div><div class="fd" id="frameDate"></div></div></div>
 <div id="voiceToast" hidden role="status"></div>
 <div id="loginScreen" hidden><div id="loginCard" role="dialog" aria-label="Home Hub login"></div></div>
@@ -1802,6 +1931,147 @@ const total=rows.reduce((s,r)=>s+r[1],0);
 el.innerHTML=`<p style="font-size:1.15rem;color:var(--ink)"><b>${total}+ features</b> in your Home Hub, plus thousands of radio stations.</p>`+
 rows.map(([n,c])=>`<p style="display:flex;justify-content:space-between;margin:4px 0"><span>${n}</span><b>${c}</b></p>`).join('')}
 applyAppearance();renderFeatureCount();
+
+
+/* Supercar Display: navigation, ADAS, infotainment, passenger */
+let dashOpen=false,dashRaf=null,dashT=0,accOn=false,clTempVal=22,clFanVal=3;
+const TURNS=['⬆ Continue straight','➡️ Turn right in 300 m','⬅️ Turn left in 500 m','↗️ Keep right at the fork','🔄 Roundabout, second exit'];
+function drawNav(){
+const cv=$('navCanvas');if(!cv)return;const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+ctx.fillStyle='#0d1626';ctx.fillRect(0,0,W,H);
+// city blocks
+ctx.fillStyle='#13203a';
+for(let i=0;i<26;i++){const x=(i*173)%W,y=(i*119)%H;ctx.fillRect(x,y,54,38)}
+// roads
+ctx.strokeStyle='#2b3d5f';ctx.lineWidth=16;ctx.lineCap='round';
+for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(0,60+i*95);ctx.lineTo(W,30+i*100);ctx.stroke();
+ctx.beginPath();ctx.moveTo(70+i*135,0);ctx.lineTo(40+i*145,H);ctx.stroke()}
+// route
+const route=[[70,H-50],[190,H-130],[300,H-120],[380,H-230],[500,H-260],[580,90]];
+ctx.strokeStyle='#35d0ff';ctx.lineWidth=7;ctx.shadowColor='#35d0ff';ctx.shadowBlur=14;
+ctx.beginPath();route.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();
+ctx.shadowBlur=0;
+// destination pin
+ctx.font='30px serif';ctx.fillText('📍',566,88);
+// car position along route
+const total=route.length-1,prog=(dashT*0.018)%1,seg=Math.min(total-1,Math.floor(prog*total)),f=prog*total-seg;
+const x=route[seg][0]+(route[seg+1][0]-route[seg][0])*f;
+const y=route[seg][1]+(route[seg+1][1]-route[seg][1])*f;
+const ang=Math.atan2(route[seg+1][1]-route[seg][1],route[seg+1][0]-route[seg][0]);
+ctx.save();ctx.translate(x,y);ctx.rotate(ang);
+ctx.fillStyle='#e63b4e';ctx.shadowColor='#e63b4e';ctx.shadowBlur=16;
+ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(-11,-9);ctx.lineTo(-6,0);ctx.lineTo(-11,9);ctx.closePath();ctx.fill();
+ctx.restore();
+// HUD
+ctx.fillStyle='rgba(6,10,20,.75)';ctx.fillRect(12,12,230,54);
+ctx.fillStyle='#eef3ff';ctx.font='700 19px system-ui';
+ctx.fillText(TURNS[Math.floor(dashT/6)%TURNS.length].slice(2),22,36);
+ctx.fillStyle='#8fa3c8';ctx.font='15px system-ui';
+ctx.fillText('to '+$('dDest').textContent,22,57);
+if(Math.floor(dashT)%6===0)$('dTurn').textContent=TURNS[Math.floor(dashT/6)%TURNS.length];
+const remain=Math.max(1,Math.round((1-prog)*14));
+$('dEta').textContent=remain+' min · '+(remain*0.53).toFixed(1)+' km'}
+function drawAdas(){
+const cv=$('adasCanvas');if(!cv)return;const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+ctx.fillStyle='#0a1220';ctx.fillRect(0,0,W,H);
+// road
+ctx.fillStyle='#16233c';ctx.beginPath();
+ctx.moveTo(W*0.32,H);ctx.lineTo(W*0.44,20);ctx.lineTo(W*0.56,20);ctx.lineTo(W*0.68,H);ctx.closePath();ctx.fill();
+// lane lines moving
+ctx.strokeStyle='#e8f2ff';ctx.lineWidth=3;ctx.setLineDash([16,20]);ctx.lineDashOffset=-dashT*90;
+ctx.beginPath();ctx.moveTo(W*0.5,H);ctx.lineTo(W*0.5,20);ctx.stroke();ctx.setLineDash([]);
+ctx.strokeStyle='#35d0ff';ctx.lineWidth=4;
+ctx.beginPath();ctx.moveTo(W*0.33,H);ctx.lineTo(W*0.445,20);ctx.stroke();
+ctx.beginPath();ctx.moveTo(W*0.67,H);ctx.lineTo(W*0.555,20);ctx.stroke();
+// lead car
+const gap=accOn?46+Math.sin(dashT*0.7)*7:70+Math.sin(dashT*0.4)*26;
+const leadY=H-78-gap*1.15,leadW=34-gap*0.16;
+ctx.fillStyle='#ffc42e';ctx.shadowColor='#ffc42e';ctx.shadowBlur=10;
+roundRect(ctx,W/2-leadW/2,leadY,leadW,leadW*0.62,6);ctx.fill();ctx.shadowBlur=0;
+ctx.fillStyle='#8fa3c8';ctx.font='13px system-ui';ctx.textAlign='center';
+ctx.fillText(Math.round(gap)+' m',W/2,leadY-8);ctx.textAlign='left';
+// ego car
+ctx.fillStyle='#e63b4e';ctx.shadowColor='#e63b4e';ctx.shadowBlur=14;
+roundRect(ctx,W/2-27,H-64,54,42,10);ctx.fill();ctx.shadowBlur=0;
+ctx.fillStyle='#0a1220';roundRect(ctx,W/2-19,H-56,38,16,6);ctx.fill();
+// blind spot car cycles
+const blindPhase=Math.floor(dashT/7)%3;
+if(blindPhase===1){
+ctx.fillStyle='#ff8a1f';roundRect(ctx,W*0.76,H-58,40,30,8);ctx.fill();
+ctx.fillStyle='#ff8a1f';ctx.font='700 15px system-ui';ctx.fillText('⚠',W*0.70,H-66);
+$('dBlind').textContent='⚠ Vehicle right';$('dBlind').style.color='#ff8a1f'}
+else{$('dBlind').textContent='Clear';$('dBlind').style.color=''}
+$('dAcc').textContent=accOn?'On · holding '+Math.round(gap)+' m':'Ready';
+$('dLane').textContent='Centred ✓'}
+function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);
+ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function drawCam(){
+const cv=$('camCanvas');if(!cv||$('camView').hidden)return;const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+ctx.fillStyle='#101a2c';ctx.fillRect(0,0,W,H);
+// parking bay lines
+ctx.strokeStyle='rgba(232,242,255,.55)';ctx.lineWidth=3;
+for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(30+i*80,8);ctx.lineTo(30+i*80,H-8);ctx.stroke()}
+// surroundings
+ctx.fillStyle='#22345a';roundRect(ctx,18,26,52,86,10);ctx.fill();
+ctx.fillStyle='#2c4a7a';roundRect(ctx,W-70,60,52,86,10);ctx.fill();
+ctx.fillStyle='#1d5c46';ctx.beginPath();ctx.arc(52,H-36,20,0,7);ctx.fill();
+ctx.beginPath();ctx.arc(W-46,30,16,0,7);ctx.fill();
+// sensor arcs
+ctx.strokeStyle='rgba(53,208,255,.7)';ctx.lineWidth=3;
+for(let i=1;i<=3;i++){ctx.beginPath();ctx.arc(W/2,H/2+52,26+i*17,Math.PI*0.22,Math.PI*0.78);ctx.stroke();
+ctx.beginPath();ctx.arc(W/2,H/2-52,26+i*17,Math.PI*1.22,Math.PI*1.78);ctx.stroke()}
+// ego car top-down
+ctx.fillStyle='#e63b4e';ctx.shadowColor='#e63b4e';ctx.shadowBlur=12;
+roundRect(ctx,W/2-30,H/2-52,60,104,18);ctx.fill();ctx.shadowBlur=0;
+ctx.fillStyle='#0a1220';roundRect(ctx,W/2-22,H/2-34,44,30,8);ctx.fill();
+roundRect(ctx,W/2-22,H/2+12,44,22,8);ctx.fill();
+ctx.fillStyle='#8fa3c8';ctx.font='13px system-ui';ctx.textAlign='center';
+ctx.fillText('360° SURROUND VIEW',W/2,18);ctx.textAlign='left'}
+function dashLoop(){
+if(!dashOpen)return;
+dashT+=1/30;
+drawNav();drawAdas();drawCam();
+dashRaf=requestAnimationFrame(dashLoop)}
+function syncDashMedia(){
+const name=rList[rIdx]?rList[rIdx].name:'—';
+$('cpStation').textContent=name;$('pStation').textContent=name;
+$('tpVol').textContent=Math.round(rAudio.volume*100)}
+function openDash(){
+dashOpen=true;$('dash').hidden=false;syncDashMedia();dashLoop()}
+function closeDash(){
+dashOpen=false;$('dash').hidden=true;cancelAnimationFrame(dashRaf)}
+(function initDash(){
+const btn=$('dashBtn');if(!btn)return;
+btn.onclick=openDash;
+$('dashExit').onclick=closeDash;
+document.querySelectorAll('[data-layout-btn]').forEach(b=>b.onclick=()=>{
+$('dash').dataset.layout=b.dataset.layoutBtn;
+document.querySelectorAll('[data-layout-btn]').forEach(x=>x.classList.toggle('on',x===b))});
+document.querySelector('[data-layout-btn="split"]').classList.add('on');
+$('passengerBtn').onclick=e=>{const on=$('dash').classList.toggle('showPassenger');
+e.target.classList.toggle('on',on)};
+$('accBtn').onclick=()=>{accOn=!accOn;toast(accOn?'Adaptive cruise on':'Adaptive cruise off')};
+$('camBtn').onclick=()=>{const v=$('camView');v.hidden=!v.hidden;
+$('dPark').textContent='Rear '+(1.6+Math.random()*0.6).toFixed(1)+' m · Front '+(2.2+Math.random()*0.6).toFixed(1)+' m'};
+$('cpPlay').onclick=()=>{rPlaying?rAudio.pause():rPlay(rList[rIdx]);setTimeout(syncDashMedia,400)};
+$('cpNext').onclick=()=>{rStep(1);setTimeout(syncDashMedia,400)};
+$('cpPrev').onclick=()=>{rStep(-1);setTimeout(syncDashMedia,400)};
+$('pNext').onclick=()=>{rStep(1);setTimeout(syncDashMedia,400)};
+const voice=()=>{closeDash();$('micBtn').click()};
+$('cpVoice').onclick=voice;$('tpVoice').onclick=voice;
+$('clUp').onclick=()=>{clTempVal=Math.min(28,clTempVal+0.5);$('clTemp').textContent=clTempVal.toFixed(1)+'°C'};
+$('clDown').onclick=()=>{clTempVal=Math.max(16,clTempVal-0.5);$('clTemp').textContent=clTempVal.toFixed(1)+'°C'};
+$('fanUp').onclick=()=>{clFanVal=Math.min(7,clFanVal+1);$('clFan').textContent='Manual · '+clFanVal};
+$('fanDown').onclick=()=>{clFanVal=Math.max(0,clFanVal-1);$('clFan').textContent='Manual · '+clFanVal};
+const setVol=v=>{v=Math.max(0,Math.min(100,v));rAudio.volume=v/100;$('rVol').value=v;store.set('radioVol',v);$('tpVol').textContent=v};
+$('tpVolUp').onclick=()=>setVol(Math.round(rAudio.volume*100)+10);
+$('tpVolDown').onclick=()=>setVol(Math.round(rAudio.volume*100)-10);
+$('tpNext').onclick=()=>{rStep(1);setTimeout(syncDashMedia,400)};
+$('pSend').onclick=()=>{
+const dest=$('pDest').value.trim();if(!dest){toast('Type a destination first');return}
+$('dDest').textContent=dest;dashT=0;
+toast('Destination sent to driver: '+dest);speak('Navigating to '+dest)};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dashOpen)closeDash()})})();
 
 const HINTS=['Tap play on the radio bar for live music','Tap the mic and say: play radio','Each profile keeps its own apps and wallpaper','Add photos in Settings for the photo frame','Try the Sounds button for rain and ocean','Open the Dock Store to add more apps','Press and hold an app to move or customise it','Change the wallpaper in Settings','Add your name in Settings for a personal greeting','Set a 25 minute timer for a focus session','Find the night clock and full screen in Settings'];
 let hi=0;const nextHint=()=>{if(!editing)$('hint').textContent=HINTS[hi++%HINTS.length]};nextHint();setInterval(nextHint,8000);
