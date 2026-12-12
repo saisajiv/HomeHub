@@ -956,7 +956,9 @@ function enterAs(p){
 activeProfile=p?p.id:'guest';store.set('activeProfile',activeProfile);
 NS='p.'+activeProfile;migrateLegacy();
 who=p?p.name:'Guest';store.set('name',who);$('name').value=who;tick();
-$('loginScreen').hidden=true;renderProfileSettings();refreshProfileState()}
+$('loginScreen').hidden=true;renderProfileSettings();refreshProfileState();
+try{const raw=store.get('navLink','');if(raw){const p=JSON.parse(raw);
+if(p&&Date.now()-p.ts<864e5)applyNavPayload(p,'same device',true)}}catch{}}
 function pairUrl(){
 let code=store.get('pairCode','');
 if(!code){code=Math.random().toString(36).slice(2,8).toUpperCase();store.set('pairCode',code)}
@@ -2139,7 +2141,7 @@ function writeNavState(){
 try{store.set('navState',JSON.stringify({
 dest:navDest?navDest.name:'Home',eta:navEtaText,
 station:rList[rIdx]?rList[rIdx].name:'',playing:!!rPlaying,ts:Date.now()}))}catch{}}
-function applyNavPayload(p,source){
+function applyNavPayload(p,source,quiet){
 if(!p)return;
 $('navConn').textContent='● Connected via Companion'+(source?' ('+source+')':'');
 $('navConn').style.color='#2bd48a';
@@ -2148,8 +2150,8 @@ if(p.climate!=null){clTempVal=p.climate;$('clTemp').textContent=(+p.climate).toF
 if(p.station&&p.station.url){
 const st={name:p.station.name,url:p.station.url,genre:p.station.genre||'',country:'',home:''};
 rList=[st,...FEATURED.filter(x=>x.url!==st.url)];rIdx=0;store.set('radioStation',JSON.stringify(st));rUpdate();syncDashMedia();
-toast('Home Nav: '+st.name+' — tap play on the radio')}
-if(p.dest)toast('Home Nav destination: '+p.dest.name);
+if(!quiet)toast('Home Nav: '+st.name+' — tap play on the radio')}
+if(p.dest&&!quiet)toast('Home Nav destination: '+p.dest.name);
 writeNavState()}
 window.addEventListener('storage',e=>{
 if(e.key==='hub.navLink'&&e.newValue){
